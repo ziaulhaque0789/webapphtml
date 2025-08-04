@@ -1,0 +1,1240 @@
+"use client"
+
+import { useState } from "react"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Badge } from "@/components/ui/badge"
+import { Separator } from "@/components/ui/separator"
+import {
+  Calculator,
+  Package,
+  DollarSign,
+  Facebook,
+  Instagram,
+  Linkedin,
+  Menu,
+  Home,
+  Briefcase,
+  Scissors,
+  Settings,
+  BarChart3,
+  User,
+  Mail,
+  BookOpen,
+} from "lucide-react"
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet"
+
+export default function MerchandisingWebsite() {
+  const [activeSection, setActiveSection] = useState("home")
+  const [results, setResults] = useState<{ [key: string]: string }>({})
+
+  // Calculation functions
+  const calculateTShirtConsumption = (
+    bodyLength: number,
+    chest: number,
+    sleeveLength: number,
+    gsm: number,
+    wastage: number,
+  ) => {
+    const result = (((bodyLength + sleeveLength + 6) * (chest + 4) * gsm * 2) / 10000000) * 12 * (1 + wastage / 100)
+    return result.toFixed(2)
+  }
+
+  const calculateNeckRib = (
+    neckWidth: number,
+    frontNeckdrop: number,
+    ribHeight: number,
+    gsm: number,
+    wastage: number,
+  ) => {
+    const result =
+      (((neckWidth * 2 + 4 + frontNeckdrop) * (ribHeight * 2 + 2) * gsm) / 10000000) * 12 * (1 + wastage / 100)
+    return result.toFixed(2)
+  }
+
+  const calculateTrouser = (
+    frontRise: number,
+    backRise: number,
+    inseamLength: number,
+    thai: number,
+    gsm: number,
+    waistBandHeight: number,
+    wastage: number,
+  ) => {
+    const result =
+      ((((frontRise + backRise) / 2 + 4 + (inseamLength + waistBandHeight * 2 + 6)) * ((thai + 4) * 4) * gsm) /
+        10000000) *
+      12 *
+      (1 + wastage / 100)
+    return result.toFixed(2)
+  }
+
+  const calculatePocket = (pocketWidth: number, pocketHeight: number, gsm: number, wastage: number) => {
+    const result = (((pocketWidth + 4) * (pocketHeight + 4) * gsm) / 10000000) * 12 * (1 + wastage / 100)
+    return result.toFixed(2)
+  }
+
+  const calculateCollar = (collarLength: number, collarHeight: number, wastage: number) => {
+    const result = (collarLength + 1) * (collarHeight + 1) * 0.0000909 * 12 * (1 + wastage / 100)
+    return result.toFixed(2)
+  }
+
+  const calculateCuff = (sleeveOpening: number, cuffHeight: number, wastage: number) => {
+    const result = (sleeveOpening * 2 + 2) * (cuffHeight + 2) * 2 * 0.0000909 * 12 * (1 + wastage / 100)
+    return result.toFixed(2)
+  }
+
+  const calculateCMBasic = (quantityOfMachines: number, productionQuantity: number, costPerMachine: number) => {
+    const result = ((quantityOfMachines * costPerMachine) / productionQuantity) * 12
+    return result.toFixed(2)
+  }
+
+  const calculateCMAdvanced = (A: number, B: number, C: number, D: number, E: number, F: number) => {
+    const result = (((A / E / B) * C) / (D * F)) * 12
+    return result.toFixed(2)
+  }
+
+  const calculateCosting = (
+    consumption: number,
+    spandex: number,
+    yarnPrice: number,
+    spandexPrice: number,
+    knittingPrice: number,
+    dyeingPrice: number,
+    alloverPrintPrice: number,
+    chestPrintPrice: number,
+    accessoriesPrice: number,
+    costOfMaking: number,
+    commercialCharges: number,
+    handlingCharge: number,
+  ) => {
+    const result =
+      ((consumption * yarnPrice +
+        spandex * spandexPrice +
+        consumption * knittingPrice +
+        consumption * dyeingPrice +
+        alloverPrintPrice +
+        chestPrintPrice +
+        accessoriesPrice +
+        costOfMaking) *
+        (1 + (commercialCharges + handlingCharge) / 100)) /
+      12
+    return result.toFixed(2)
+  }
+
+  const calculateYarnCount = (gsm: number, fabricType: string) => {
+    const multipliers: { [key: string]: number } = {
+      fleece: 7200,
+      sj: 4320,
+      terry: 6240,
+      interlock: 7200,
+      pique: 5200,
+      lacost: 5500,
+      "lycra-fleece": 7200,
+      "lycra-sj": 4320,
+      "lycra-terry": 6240,
+      "lycra-interlock": 7200,
+      "lycra-pique": 5200,
+      "lycra-lacost": 5200,
+      "rib-1x1": 6000,
+      "rib-2x1": 6250,
+      "lycra-rib-1x1": 6000,
+      "lycra-rib-2x1": 6250,
+    }
+
+    const multiplier = multipliers[fabricType] || 4320
+    const adjustedGsm = fabricType.includes("lycra") && !fabricType.includes("rib") ? gsm - 50 : gsm
+    return (multiplier / adjustedGsm).toFixed(2)
+  }
+
+  const saveResult = (resultText: string, filename = "result.txt") => {
+    const blob = new Blob([resultText], { type: "text/plain" })
+    const url = window.URL.createObjectURL(blob)
+    const link = document.createElement("a")
+    link.href = url
+    link.download = filename
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+    window.URL.revokeObjectURL(url)
+  }
+
+  const NavigationItems = () => (
+    <>
+      <Button
+        variant={activeSection === "home" ? "default" : "ghost"}
+        className="w-full justify-start"
+        onClick={() => setActiveSection("home")}
+      >
+        <Home className="mr-2 h-4 w-4" />
+        Home
+      </Button>
+      <Button
+        variant={activeSection === "services" ? "default" : "ghost"}
+        className="w-full justify-start"
+        onClick={() => setActiveSection("services")}
+      >
+        <Briefcase className="mr-2 h-4 w-4" />
+        Services
+      </Button>
+      <Button
+        variant={activeSection === "consumption" ? "default" : "ghost"}
+        className="w-full justify-start"
+        onClick={() => setActiveSection("consumption")}
+      >
+        <Scissors className="mr-2 h-4 w-4" />
+        Fabric Consumption
+      </Button>
+      <Button
+        variant={activeSection === "cm" ? "default" : "ghost"}
+        className="w-full justify-start"
+        onClick={() => setActiveSection("cm")}
+      >
+        <Settings className="mr-2 h-4 w-4" />
+        CM Calculator
+      </Button>
+      <Button
+        variant={activeSection === "yarn-count" ? "default" : "ghost"}
+        className="w-full justify-start"
+        onClick={() => setActiveSection("yarn-count")}
+      >
+        <BarChart3 className="mr-2 h-4 w-4" />
+        Yarn Count
+      </Button>
+      <Button
+        variant={activeSection === "costing" ? "default" : "ghost"}
+        className="w-full justify-start"
+        onClick={() => setActiveSection("costing")}
+      >
+        <DollarSign className="mr-2 h-4 w-4" />
+        Costing
+      </Button>
+      <Button
+        variant={activeSection === "about" ? "default" : "ghost"}
+        className="w-full justify-start"
+        onClick={() => setActiveSection("about")}
+      >
+        <User className="mr-2 h-4 w-4" />
+        About Me
+      </Button>
+      <Button
+        variant={activeSection === "contact" ? "default" : "ghost"}
+        className="w-full justify-start"
+        onClick={() => setActiveSection("contact")}
+      >
+        <Mail className="mr-2 h-4 w-4" />
+        Contact
+      </Button>
+      <Button
+        variant={activeSection === "blog" ? "default" : "ghost"}
+        className="w-full justify-start"
+        onClick={() => setActiveSection("blog")}
+      >
+        <BookOpen className="mr-2 h-4 w-4" />
+        Blog
+      </Button>
+    </>
+  )
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      {/* Header */}
+      <header className="bg-gray-900 text-white p-4 sticky top-0 z-50">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center space-x-4">
+            <Sheet>
+              <SheetTrigger asChild>
+                <Button variant="ghost" size="icon" className="lg:hidden">
+                  <Menu className="h-6 w-6" />
+                </Button>
+              </SheetTrigger>
+              <SheetContent side="left" className="w-64">
+                <div className="flex flex-col space-y-2 mt-8">
+                  <NavigationItems />
+                </div>
+              </SheetContent>
+            </Sheet>
+            <h1 className="text-xl font-bold">Merch & Web</h1>
+          </div>
+
+          <div className="flex items-center space-x-2">
+            <Button variant="ghost" size="icon" asChild>
+              <a href="https://www.facebook.com/ziayouright" target="_blank" rel="noopener noreferrer">
+                <Facebook className="h-5 w-5" />
+              </a>
+            </Button>
+            <Button variant="ghost" size="icon" asChild>
+              <a href="https://www.instagram.com/ziayouright" target="_blank" rel="noopener noreferrer">
+                <Instagram className="h-5 w-5" />
+              </a>
+            </Button>
+            <Button variant="ghost" size="icon" asChild>
+              <a href="https://www.linkedin.com/in/ziaul-haque-40b23a241" target="_blank" rel="noopener noreferrer">
+                <Linkedin className="h-5 w-5" />
+              </a>
+            </Button>
+          </div>
+        </div>
+      </header>
+
+      <div className="flex">
+        {/* Sidebar - Desktop */}
+        <aside className="hidden lg:block w-64 bg-white shadow-sm h-screen sticky top-16 overflow-y-auto">
+          <div className="p-4">
+            <div className="flex flex-col space-y-2">
+              <NavigationItems />
+            </div>
+          </div>
+        </aside>
+
+        {/* Main Content */}
+        <main className="flex-1 p-6">
+          {activeSection === "home" && (
+            <div className="space-y-8">
+              {/* Hero Section */}
+              <Card className="bg-gradient-to-r from-blue-900 to-blue-700 text-white">
+                <CardContent className="p-8">
+                  <div className="grid md:grid-cols-2 gap-8 items-center">
+                    <div>
+                      <h1 className="text-4xl font-bold mb-4">
+                        You have the ability <br />
+                        <span className="text-orange-400">to go beyond!</span>
+                      </h1>
+                      <p className="text-lg mb-6">
+                        Apparel merchandising expertise meets modern web development — offering you the skills,
+                        strategies, and solutions to grow in both industries.
+                      </p>
+                      <Button size="lg" className="bg-orange-500 hover:bg-orange-600">
+                        Get Free Consultation
+                      </Button>
+                    </div>
+                    <div className="text-center">
+                      <img
+                        src="/placeholder.svg?height=300&width=400"
+                        alt="Apparel and Web Consultant"
+                        className="rounded-lg shadow-lg"
+                      />
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Why Choose Me */}
+              <div>
+                <h2 className="text-3xl font-bold text-center mb-8 text-blue-900">Why Choose Me</h2>
+                <div className="grid md:grid-cols-2 gap-6">
+                  <Card>
+                    <CardContent className="p-6">
+                      <div className="flex items-start space-x-3">
+                        <Badge className="bg-blue-100 text-blue-800">
+                          <Package className="h-4 w-4" />
+                        </Badge>
+                        <div>
+                          <h3 className="font-bold mb-2">13+ Years in Apparel Merchandising</h3>
+                          <p className="text-gray-600">
+                            I've worked directly with global buyers and factories to ensure quality sourcing, timely
+                            production, and cost-effective solutions.
+                          </p>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  <Card>
+                    <CardContent className="p-6">
+                      <div className="flex items-start space-x-3">
+                        <Badge className="bg-green-100 text-green-800">
+                          <Calculator className="h-4 w-4" />
+                        </Badge>
+                        <div>
+                          <h3 className="font-bold mb-2">Modern Web Development Expertise</h3>
+                          <p className="text-gray-600">
+                            From building professional websites to responsive applications, I use the latest tools to
+                            bring your brand online.
+                          </p>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  <Card>
+                    <CardContent className="p-6">
+                      <div className="flex items-start space-x-3">
+                        <Badge className="bg-purple-100 text-purple-800">
+                          <Briefcase className="h-4 w-4" />
+                        </Badge>
+                        <div>
+                          <h3 className="font-bold mb-2">A Practical, Business-Focused Mindset</h3>
+                          <p className="text-gray-600">
+                            My solutions aren't just creative — they're built to work in the real world and deliver
+                            results.
+                          </p>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  <Card>
+                    <CardContent className="p-6">
+                      <div className="flex items-start space-x-3">
+                        <Badge className="bg-orange-100 text-orange-800">
+                          <User className="h-4 w-4" />
+                        </Badge>
+                        <div>
+                          <h3 className="font-bold mb-2">Personalized, Honest Support</h3>
+                          <p className="text-gray-600">
+                            You'll work directly with me — not an agency. I'm committed to transparency and building
+                            long-term partnerships.
+                          </p>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {activeSection === "services" && (
+            <div className="space-y-8">
+              <h2 className="text-3xl font-bold text-center mb-8">My Services</h2>
+
+              <div className="grid lg:grid-cols-2 gap-8">
+                <Card className="border-l-4 border-l-blue-500">
+                  <CardHeader>
+                    <CardTitle className="text-blue-600">Apparel Merchandising Services</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="mb-4">
+                      With over 13 years in the apparel industry, I offer full-cycle merchandising support — from
+                      product development to shipment.
+                    </p>
+                    <ul className="space-y-2">
+                      <li className="flex items-start space-x-2">
+                        <span className="text-green-500">✅</span>
+                        <span>
+                          <strong>Product Sourcing:</strong> Connect with reliable factories at competitive prices.
+                        </span>
+                      </li>
+                      <li className="flex items-start space-x-2">
+                        <span className="text-green-500">✅</span>
+                        <span>
+                          <strong>Order & Production Management:</strong> Timely follow-ups, approvals, and updates.
+                        </span>
+                      </li>
+                      <li className="flex items-start space-x-2">
+                        <span className="text-green-500">✅</span>
+                        <span>
+                          <strong>Costing & Negotiation:</strong> Realistic pricing based on market conditions.
+                        </span>
+                      </li>
+                      <li className="flex items-start space-x-2">
+                        <span className="text-green-500">✅</span>
+                        <span>
+                          <strong>Buyer Communication:</strong> Smooth handling of tech packs and delivery plans.
+                        </span>
+                      </li>
+                    </ul>
+                  </CardContent>
+                </Card>
+
+                <Card className="border-l-4 border-l-green-500">
+                  <CardHeader>
+                    <CardTitle className="text-green-600">Web Development & Digital Solutions</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="mb-4">
+                      I build responsive, fast, and user-friendly websites tailored to your brand or business.
+                    </p>
+                    <ul className="space-y-2">
+                      <li className="flex items-start space-x-2">
+                        <span>💻</span>
+                        <span>
+                          <strong>Custom Website Development:</strong> Using React, Next.js, or WordPress to match your
+                          goals.
+                        </span>
+                      </li>
+                      <li className="flex items-start space-x-2">
+                        <span>💌</span>
+                        <span>
+                          <strong>HTML Email Templates:</strong> Mobile-friendly designs that work across all platforms.
+                        </span>
+                      </li>
+                      <li className="flex items-start space-x-2">
+                        <span>🧩</span>
+                        <span>
+                          <strong>Landing Pages & Portfolios:</strong> Designed to convert and showcase your work.
+                        </span>
+                      </li>
+                      <li className="flex items-start space-x-2">
+                        <span>🛠️</span>
+                        <span>
+                          <strong>Ongoing Support:</strong> Need edits or fixes? I'm just a message away.
+                        </span>
+                      </li>
+                    </ul>
+                  </CardContent>
+                </Card>
+              </div>
+
+              <div className="text-center">
+                <Button size="lg" className="bg-blue-600 hover:bg-blue-700">
+                  Let's Work Together
+                </Button>
+              </div>
+            </div>
+          )}
+
+          {activeSection === "consumption" && (
+            <div className="space-y-6">
+              <h2 className="text-3xl font-bold text-center mb-8 border-b-2 border-blue-500 pb-2">
+                Fabric Consumption for Initial Costing
+              </h2>
+
+              <Accordion type="single" collapsible className="space-y-4">
+                {/* T-Shirt Body Consumption */}
+                <AccordionItem value="body-consumption">
+                  <AccordionTrigger className="text-lg font-semibold">
+                    🧵 Body Consumption for All Knitted Tops
+                  </AccordionTrigger>
+                  <AccordionContent>
+                    <Card>
+                      <CardContent className="p-6">
+                        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4 mb-4">
+                          <div>
+                            <Label htmlFor="body_length">Body Length (cm)</Label>
+                            <Input id="body_length" type="number" placeholder="e.g. 70" />
+                          </div>
+                          <div>
+                            <Label htmlFor="chest">Chest (cm)</Label>
+                            <Input id="chest" type="number" placeholder="e.g. 50" />
+                          </div>
+                          <div>
+                            <Label htmlFor="sleeve_length">Sleeve Length (cm)</Label>
+                            <Input id="sleeve_length" type="number" placeholder="e.g. 25" />
+                          </div>
+                          <div>
+                            <Label htmlFor="gsm">Body Fabric GSM</Label>
+                            <Input id="gsm" type="number" placeholder="e.g. 180" />
+                          </div>
+                          <div>
+                            <Label htmlFor="wastage">Wastage %</Label>
+                            <Input id="wastage" type="number" placeholder="e.g. 10" />
+                          </div>
+                        </div>
+
+                        <div className="mb-4">
+                          <Label className="text-lg font-semibold text-blue-600">Result:</Label>
+                          <div id="tshirt-output" className="bg-gray-100 p-3 rounded mt-2 font-bold">
+                            {results["tshirt"] || "Enter values and calculate"}
+                          </div>
+                        </div>
+
+                        <div className="flex gap-2">
+                          <Button
+                            onClick={() => {
+                              const bodyLength = Number.parseFloat(
+                                (document.getElementById("body_length") as HTMLInputElement)?.value || "0",
+                              )
+                              const chest = Number.parseFloat(
+                                (document.getElementById("chest") as HTMLInputElement)?.value || "0",
+                              )
+                              const sleeveLength = Number.parseFloat(
+                                (document.getElementById("sleeve_length") as HTMLInputElement)?.value || "0",
+                              )
+                              const gsm = Number.parseFloat(
+                                (document.getElementById("gsm") as HTMLInputElement)?.value || "0",
+                              )
+                              const wastage = Number.parseFloat(
+                                (document.getElementById("wastage") as HTMLInputElement)?.value || "0",
+                              )
+
+                              const result = calculateTShirtConsumption(bodyLength, chest, sleeveLength, gsm, wastage)
+                              setResults((prev) => ({ ...prev, tshirt: `${result} Kgs Fabric` }))
+                            }}
+                          >
+                            Calculate
+                          </Button>
+                          <Button
+                            variant="outline"
+                            onClick={() => {
+                              if (results["tshirt"]) {
+                                const bodyLength = (document.getElementById("body_length") as HTMLInputElement)?.value
+                                const chest = (document.getElementById("chest") as HTMLInputElement)?.value
+                                const sleeveLength = (document.getElementById("sleeve_length") as HTMLInputElement)
+                                  ?.value
+                                const gsm = (document.getElementById("gsm") as HTMLInputElement)?.value
+                                const wastage = (document.getElementById("wastage") as HTMLInputElement)?.value
+
+                                const resultText = `Body Length: ${bodyLength}\nChest: ${chest}\nSleeve Length: ${sleeveLength}\nGSM: ${gsm}\nWastage: ${wastage}\nResult: ${results["tshirt"]}`
+                                saveResult(resultText, "tshirt-consumption.txt")
+                              }
+                            }}
+                          >
+                            Save
+                          </Button>
+                          <Button
+                            variant="destructive"
+                            onClick={() => {
+                              const inputs = ["body_length", "chest", "sleeve_length", "gsm", "wastage"]
+                              inputs.forEach((id) => {
+                                const element = document.getElementById(id) as HTMLInputElement
+                                if (element) element.value = ""
+                              })
+                              setResults((prev) => ({ ...prev, tshirt: "" }))
+                            }}
+                          >
+                            Clear
+                          </Button>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </AccordionContent>
+                </AccordionItem>
+
+                {/* Neck Rib Consumption */}
+                <AccordionItem value="neck-rib">
+                  <AccordionTrigger className="text-lg font-semibold">
+                    👕 Neck-Rib Consumption for Knitted Tops
+                  </AccordionTrigger>
+                  <AccordionContent>
+                    <Card>
+                      <CardContent className="p-6">
+                        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4 mb-4">
+                          <div>
+                            <Label htmlFor="neck_width">Neck Width (cm)</Label>
+                            <Input id="neck_width" type="number" placeholder="e.g. 20" />
+                          </div>
+                          <div>
+                            <Label htmlFor="rib_height">Rib Height (cm)</Label>
+                            <Input id="rib_height" type="number" placeholder="e.g. 3" />
+                          </div>
+                          <div>
+                            <Label htmlFor="front_neckdrop">Front Neck Drop (cm)</Label>
+                            <Input id="front_neckdrop" type="number" placeholder="e.g. 8" />
+                          </div>
+                          <div>
+                            <Label htmlFor="gsm1">Rib GSM</Label>
+                            <Input id="gsm1" type="number" placeholder="e.g. 220" />
+                          </div>
+                          <div>
+                            <Label htmlFor="wastage1">Wastage %</Label>
+                            <Input id="wastage1" type="number" placeholder="e.g. 10" />
+                          </div>
+                        </div>
+
+                        <div className="mb-4">
+                          <Label className="text-lg font-semibold text-blue-600">Result:</Label>
+                          <div className="bg-gray-100 p-3 rounded mt-2 font-bold">
+                            {results["neckrib"] || "Enter values and calculate"}
+                          </div>
+                        </div>
+
+                        <div className="flex gap-2">
+                          <Button
+                            onClick={() => {
+                              const neckWidth = Number.parseFloat(
+                                (document.getElementById("neck_width") as HTMLInputElement)?.value || "0",
+                              )
+                              const frontNeckdrop = Number.parseFloat(
+                                (document.getElementById("front_neckdrop") as HTMLInputElement)?.value || "0",
+                              )
+                              const ribHeight = Number.parseFloat(
+                                (document.getElementById("rib_height") as HTMLInputElement)?.value || "0",
+                              )
+                              const gsm = Number.parseFloat(
+                                (document.getElementById("gsm1") as HTMLInputElement)?.value || "0",
+                              )
+                              const wastage = Number.parseFloat(
+                                (document.getElementById("wastage1") as HTMLInputElement)?.value || "0",
+                              )
+
+                              const result = calculateNeckRib(neckWidth, frontNeckdrop, ribHeight, gsm, wastage)
+                              setResults((prev) => ({ ...prev, neckrib: `${result} Kgs Rib` }))
+                            }}
+                          >
+                            Calculate
+                          </Button>
+                          <Button variant="outline">Save</Button>
+                          <Button
+                            variant="destructive"
+                            onClick={() => {
+                              const inputs = ["neck_width", "rib_height", "front_neckdrop", "gsm1", "wastage1"]
+                              inputs.forEach((id) => {
+                                const element = document.getElementById(id) as HTMLInputElement
+                                if (element) element.value = ""
+                              })
+                              setResults((prev) => ({ ...prev, neckrib: "" }))
+                            }}
+                          >
+                            Clear
+                          </Button>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </AccordionContent>
+                </AccordionItem>
+
+                {/* Add more accordion items for other consumption calculations */}
+                {/* Trouser/Legging, Pocket, Collar, Cuff sections would follow similar pattern */}
+              </Accordion>
+            </div>
+          )}
+
+          {activeSection === "cm" && (
+            <div className="space-y-6">
+              <div className="text-center mb-8">
+                <h2 className="text-3xl font-bold text-blue-600 border-b-2 border-blue-500 pb-2 mb-4">
+                  Cost of Making (CM) Calculator
+                </h2>
+                <p className="text-gray-600">Calculate garment CM cost using different methods</p>
+              </div>
+
+              <div className="grid lg:grid-cols-2 gap-8">
+                {/* Basic CM Calculator */}
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="text-blue-600">Quick CM Estimate (Basic)</CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <div>
+                      <Label htmlFor="quantityOfMachines">Total Number of Machines</Label>
+                      <Input id="quantityOfMachines" type="number" placeholder="e.g. 20" />
+                    </div>
+                    <div>
+                      <Label htmlFor="productionQuantity">Production Quantity (Per 10 Hours)</Label>
+                      <Input id="productionQuantity" type="number" placeholder="e.g. 1200" />
+                    </div>
+                    <div>
+                      <Label htmlFor="costPerMachine">Cost per Machine ($)</Label>
+                      <Input id="costPerMachine" type="number" placeholder="e.g. 5" />
+                    </div>
+
+                    <div className="bg-gray-100 p-4 rounded">
+                      <Label className="font-semibold">Estimated CM per Dozen:</Label>
+                      <div className="text-xl font-bold text-green-600">{results["cm-basic"] || "$0.00"}</div>
+                    </div>
+
+                    <div className="flex gap-2">
+                      <Button
+                        onClick={() => {
+                          const machines = Number.parseFloat(
+                            (document.getElementById("quantityOfMachines") as HTMLInputElement)?.value || "0",
+                          )
+                          const production = Number.parseFloat(
+                            (document.getElementById("productionQuantity") as HTMLInputElement)?.value || "0",
+                          )
+                          const cost = Number.parseFloat(
+                            (document.getElementById("costPerMachine") as HTMLInputElement)?.value || "0",
+                          )
+
+                          const result = calculateCMBasic(machines, production, cost)
+                          setResults((prev) => ({ ...prev, "cm-basic": `$${result}` }))
+                        }}
+                      >
+                        Calculate
+                      </Button>
+                      <Button variant="outline">Save</Button>
+                      <Button variant="destructive">Clear</Button>
+                    </div>
+                  </CardContent>
+                </Card>
+
+                {/* Advanced CM Calculator */}
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="text-blue-600">Advanced CM Estimation (Detailed)</CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <Label htmlFor="A">Monthly Expenses ($)</Label>
+                        <Input id="A" type="number" placeholder="e.g. 12000" />
+                      </div>
+                      <div>
+                        <Label htmlFor="B">Total Machines</Label>
+                        <Input id="B" type="number" placeholder="e.g. 30" />
+                      </div>
+                      <div>
+                        <Label htmlFor="C">Machines per Layout</Label>
+                        <Input id="C" type="number" placeholder="e.g. 5" />
+                      </div>
+                      <div>
+                        <Label htmlFor="D">Hourly Production</Label>
+                        <Input id="D" type="number" placeholder="e.g. 100" />
+                      </div>
+                      <div>
+                        <Label htmlFor="E">Working Days</Label>
+                        <Input id="E" type="number" placeholder="e.g. 26" />
+                      </div>
+                      <div>
+                        <Label htmlFor="F">Hours per Day</Label>
+                        <Input id="F" type="number" placeholder="e.g. 10" />
+                      </div>
+                    </div>
+
+                    <div className="bg-gray-100 p-4 rounded">
+                      <Label className="font-semibold">Estimated CM per Dozen:</Label>
+                      <div className="text-xl font-bold text-green-600">{results["cm-advanced"] || "$0.00"}</div>
+                    </div>
+
+                    <div className="flex gap-2">
+                      <Button
+                        onClick={() => {
+                          const A = Number.parseFloat((document.getElementById("A") as HTMLInputElement)?.value || "0")
+                          const B = Number.parseFloat((document.getElementById("B") as HTMLInputElement)?.value || "0")
+                          const C = Number.parseFloat((document.getElementById("C") as HTMLInputElement)?.value || "0")
+                          const D = Number.parseFloat((document.getElementById("D") as HTMLInputElement)?.value || "0")
+                          const E = Number.parseFloat((document.getElementById("E") as HTMLInputElement)?.value || "0")
+                          const F = Number.parseFloat((document.getElementById("F") as HTMLInputElement)?.value || "0")
+
+                          const result = calculateCMAdvanced(A, B, C, D, E, F)
+                          setResults((prev) => ({ ...prev, "cm-advanced": `$${result}` }))
+                        }}
+                      >
+                        Calculate
+                      </Button>
+                      <Button variant="outline">Save</Button>
+                      <Button variant="destructive">Clear</Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+            </div>
+          )}
+
+          {activeSection === "yarn-count" && (
+            <div className="space-y-6">
+              <h2 className="text-3xl font-bold text-center mb-8 border-b-2 border-blue-500 pb-2">
+                Yarn Count Calculator
+              </h2>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle>Calculate Yarn Count by Fabric Type and GSM</CardTitle>
+                  <CardDescription>Select fabric type and enter GSM to get the yarn count</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="grid md:grid-cols-2 gap-4">
+                    <div>
+                      <Label htmlFor="fabric-type">Fabric Type</Label>
+                      <Select>
+                        <SelectTrigger id="fabric-type">
+                          <SelectValue placeholder="Select fabric type" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="fleece">Fleece</SelectItem>
+                          <SelectItem value="sj">Single Jersey</SelectItem>
+                          <SelectItem value="terry">Terry</SelectItem>
+                          <SelectItem value="interlock">Interlock</SelectItem>
+                          <SelectItem value="pique">Pique</SelectItem>
+                          <SelectItem value="lacost">Lacost</SelectItem>
+                          <SelectItem value="lycra-fleece">Lycra Fleece</SelectItem>
+                          <SelectItem value="lycra-sj">Lycra Single Jersey</SelectItem>
+                          <SelectItem value="lycra-terry">Lycra Terry</SelectItem>
+                          <SelectItem value="lycra-interlock">Lycra Interlock</SelectItem>
+                          <SelectItem value="lycra-pique">Lycra Pique</SelectItem>
+                          <SelectItem value="lycra-lacost">Lycra Lacost</SelectItem>
+                          <SelectItem value="rib-1x1">1x1 Rib Cotton</SelectItem>
+                          <SelectItem value="rib-2x1">2x1 Rib Cotton</SelectItem>
+                          <SelectItem value="lycra-rib-1x1">1x1 Rib Lycra</SelectItem>
+                          <SelectItem value="lycra-rib-2x1">2x1 Rib Lycra</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div>
+                      <Label htmlFor="yarn-gsm">GSM</Label>
+                      <Input id="yarn-gsm" type="number" placeholder="e.g. 180" />
+                    </div>
+                  </div>
+
+                  <div className="bg-gray-100 p-4 rounded">
+                    <Label className="font-semibold">Yarn Count:</Label>
+                    <div className="text-xl font-bold text-blue-600">
+                      {results["yarn-count"] || "Select fabric type and enter GSM"}
+                    </div>
+                  </div>
+
+                  <Button
+                    onClick={() => {
+                      const fabricType = (document.querySelector('[id="fabric-type"]') as any)?.value || "sj"
+                      const gsm = Number.parseFloat(
+                        (document.getElementById("yarn-gsm") as HTMLInputElement)?.value || "0",
+                      )
+
+                      if (gsm > 0) {
+                        const result = calculateYarnCount(gsm, fabricType)
+                        setResults((prev) => ({ ...prev, "yarn-count": result }))
+                      }
+                    }}
+                  >
+                    Calculate Yarn Count
+                  </Button>
+                </CardContent>
+              </Card>
+            </div>
+          )}
+
+          {activeSection === "costing" && (
+            <div className="space-y-6">
+              <div className="text-center mb-8">
+                <h2 className="text-3xl font-bold text-blue-600 border-b-2 border-blue-500 pb-2 mb-4">
+                  Apparel Marketing Costing Calculator
+                </h2>
+                <p className="text-gray-600">Calculate comprehensive garment costing with all components</p>
+              </div>
+
+              <Card>
+                <CardContent className="p-6 space-y-6">
+                  <div className="grid md:grid-cols-3 gap-4">
+                    <div>
+                      <Label htmlFor="consumption">Consumption (kg/dozen)</Label>
+                      <Input id="consumption" type="number" step="0.01" placeholder="e.g. 3.2" />
+                    </div>
+                    <div>
+                      <Label htmlFor="yarnPrice">Yarn Price ($/kg)</Label>
+                      <Input id="yarnPrice" type="number" step="0.01" placeholder="e.g. 4.5" />
+                    </div>
+                    <div>
+                      <Label htmlFor="knittingPrice">Knitting Price ($/kg)</Label>
+                      <Input id="knittingPrice" type="number" step="0.01" placeholder="e.g. 0.6" />
+                    </div>
+                    <div>
+                      <Label htmlFor="spandex">Spandex (kg/dozen)</Label>
+                      <Input id="spandex" type="number" step="0.01" placeholder="e.g. 0.2" />
+                    </div>
+                    <div>
+                      <Label htmlFor="spandexPrice">Spandex Price ($/kg)</Label>
+                      <Input id="spandexPrice" type="number" step="0.01" placeholder="e.g. 6.5" />
+                    </div>
+                    <div>
+                      <Label htmlFor="dyeingPrice">Dyeing Price ($/kg)</Label>
+                      <Input id="dyeingPrice" type="number" step="0.01" placeholder="e.g. 1.2" />
+                    </div>
+                    <div>
+                      <Label htmlFor="alloverPrintPrice">Allover Print ($/kg)</Label>
+                      <Input id="alloverPrintPrice" type="number" step="0.01" placeholder="e.g. 0.8" />
+                    </div>
+                    <div>
+                      <Label htmlFor="chestPrintPrice">Chest Print ($/dozen)</Label>
+                      <Input id="chestPrintPrice" type="number" step="0.01" placeholder="e.g. 1.0" />
+                    </div>
+                    <div>
+                      <Label htmlFor="accessoriesPrice">Accessories ($/dozen)</Label>
+                      <Input id="accessoriesPrice" type="number" step="0.01" placeholder="e.g. 0.5" />
+                    </div>
+                    <div>
+                      <Label htmlFor="costOfMaking">CM ($/dozen)</Label>
+                      <Input id="costOfMaking" type="number" step="0.01" placeholder="e.g. 1.5" />
+                    </div>
+                    <div>
+                      <Label htmlFor="commercialCharges">Commercial Charges (%)</Label>
+                      <Input id="commercialCharges" type="number" step="0.01" placeholder="e.g. 5" />
+                    </div>
+                    <div>
+                      <Label htmlFor="handlingCharge">Handling Charge (%)</Label>
+                      <Input id="handlingCharge" type="number" step="0.01" placeholder="e.g. 2" />
+                    </div>
+                  </div>
+
+                  <Separator />
+
+                  <div className="bg-gradient-to-r from-green-50 to-blue-50 p-6 rounded-lg">
+                    <div className="text-center">
+                      <Label className="text-lg font-semibold">💰 Estimated Price per Piece:</Label>
+                      <div className="text-3xl font-bold text-green-600 mt-2">{results["costing"] || "$0.00"}</div>
+                    </div>
+                  </div>
+
+                  <div className="flex gap-4 justify-center">
+                    <Button
+                      size="lg"
+                      onClick={() => {
+                        const consumption = Number.parseFloat(
+                          (document.getElementById("consumption") as HTMLInputElement)?.value || "0",
+                        )
+                        const spandex = Number.parseFloat(
+                          (document.getElementById("spandex") as HTMLInputElement)?.value || "0",
+                        )
+                        const yarnPrice = Number.parseFloat(
+                          (document.getElementById("yarnPrice") as HTMLInputElement)?.value || "0",
+                        )
+                        const spandexPrice = Number.parseFloat(
+                          (document.getElementById("spandexPrice") as HTMLInputElement)?.value || "0",
+                        )
+                        const knittingPrice = Number.parseFloat(
+                          (document.getElementById("knittingPrice") as HTMLInputElement)?.value || "0",
+                        )
+                        const dyeingPrice = Number.parseFloat(
+                          (document.getElementById("dyeingPrice") as HTMLInputElement)?.value || "0",
+                        )
+                        const alloverPrintPrice = Number.parseFloat(
+                          (document.getElementById("alloverPrintPrice") as HTMLInputElement)?.value || "0",
+                        )
+                        const chestPrintPrice = Number.parseFloat(
+                          (document.getElementById("chestPrintPrice") as HTMLInputElement)?.value || "0",
+                        )
+                        const accessoriesPrice = Number.parseFloat(
+                          (document.getElementById("accessoriesPrice") as HTMLInputElement)?.value || "0",
+                        )
+                        const costOfMaking = Number.parseFloat(
+                          (document.getElementById("costOfMaking") as HTMLInputElement)?.value || "0",
+                        )
+                        const commercialCharges = Number.parseFloat(
+                          (document.getElementById("commercialCharges") as HTMLInputElement)?.value || "0",
+                        )
+                        const handlingCharge = Number.parseFloat(
+                          (document.getElementById("handlingCharge") as HTMLInputElement)?.value || "0",
+                        )
+
+                        const result = calculateCosting(
+                          consumption,
+                          spandex,
+                          yarnPrice,
+                          spandexPrice,
+                          knittingPrice,
+                          dyeingPrice,
+                          alloverPrintPrice,
+                          chestPrintPrice,
+                          accessoriesPrice,
+                          costOfMaking,
+                          commercialCharges,
+                          handlingCharge,
+                        )
+                        setResults((prev) => ({ ...prev, costing: `$${result}` }))
+                      }}
+                    >
+                      Calculate Cost
+                    </Button>
+                    <Button variant="outline" size="lg">
+                      Save Result
+                    </Button>
+                    <Button variant="destructive" size="lg">
+                      Clear All
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          )}
+
+          {activeSection === "about" && (
+            <div className="space-y-8">
+              <Card>
+                <CardContent className="p-8">
+                  <div className="text-center mb-8">
+                    <img
+                      src="/placeholder.svg?height=200&width=200"
+                      alt="Profile"
+                      className="w-32 h-32 rounded-full mx-auto mb-4"
+                    />
+                    <h2 className="text-3xl font-bold mb-2">Ziaul Haque</h2>
+                    <p className="text-xl text-gray-600">Merchandising Expert & Web Developer</p>
+                  </div>
+
+                  <div className="prose max-w-none">
+                    <p className="text-lg leading-relaxed mb-6">
+                      With over 13 years of experience in the apparel industry, I've worked with global buyers and
+                      manufacturers to deliver quality products on time and within budget. My expertise spans from
+                      initial product development to final shipment, ensuring every detail meets the highest standards.
+                    </p>
+
+                    <p className="text-lg leading-relaxed mb-6">
+                      In recent years, I've expanded into web development, combining my business acumen with technical
+                      skills to create digital solutions that drive results. I specialize in building responsive
+                      websites, web applications, and digital tools that help businesses grow.
+                    </p>
+
+                    <h3 className="text-2xl font-bold mb-4">Skills & Expertise</h3>
+                    <div className="grid md:grid-cols-2 gap-6">
+                      <div>
+                        <h4 className="text-lg font-semibold mb-3 text-blue-600">Merchandising</h4>
+                        <ul className="space-y-2">
+                          <li>• Product Development & Sourcing</li>
+                          <li>• Cost Analysis & Negotiation</li>
+                          <li>• Quality Control & Compliance</li>
+                          <li>• Production Planning & Management</li>
+                          <li>• Buyer Communication & Relationship Management</li>
+                        </ul>
+                      </div>
+                      <div>
+                        <h4 className="text-lg font-semibold mb-3 text-green-600">Web Development</h4>
+                        <ul className="space-y-2">
+                          <li>• React.js & Next.js Development</li>
+                          <li>• Responsive Web Design</li>
+                          <li>• HTML Email Templates</li>
+                          <li>• WordPress Development</li>
+                          <li>• UI/UX Design</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          )}
+
+          {activeSection === "contact" && (
+            <div className="space-y-8">
+              <div className="text-center mb-8">
+                <h2 className="text-3xl font-bold mb-4">Get In Touch</h2>
+                <p className="text-lg text-gray-600">Ready to start your next project? Let's discuss how I can help.</p>
+              </div>
+
+              <div className="grid lg:grid-cols-2 gap-8">
+                <Card>
+                  <CardHeader>
+                    <CardTitle>Send a Message</CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <div>
+                      <Label htmlFor="name">Name</Label>
+                      <Input id="name" placeholder="Your name" />
+                    </div>
+                    <div>
+                      <Label htmlFor="email">Email</Label>
+                      <Input id="email" type="email" placeholder="your@email.com" />
+                    </div>
+                    <div>
+                      <Label htmlFor="subject">Subject</Label>
+                      <Input id="subject" placeholder="Project inquiry" />
+                    </div>
+                    <div>
+                      <Label htmlFor="message">Message</Label>
+                      <textarea
+                        id="message"
+                        className="w-full p-3 border rounded-md"
+                        rows={5}
+                        placeholder="Tell me about your project..."
+                      />
+                    </div>
+                    <Button className="w-full">Send Message</Button>
+                  </CardContent>
+                </Card>
+
+                <Card>
+                  <CardHeader>
+                    <CardTitle>Contact Information</CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-6">
+                    <div className="space-y-4">
+                      <div className="flex items-center space-x-3">
+                        <Mail className="h-5 w-5 text-blue-600" />
+                        <span>ziaul.haque@email.com</span>
+                      </div>
+                      <div className="flex items-center space-x-3">
+                        <Facebook className="h-5 w-5 text-blue-600" />
+                        <a href="https://www.facebook.com/ziayouright" className="text-blue-600 hover:underline">
+                          facebook.com/ziayouright
+                        </a>
+                      </div>
+                      <div className="flex items-center space-x-3">
+                        <Instagram className="h-5 w-5 text-pink-600" />
+                        <a href="https://www.instagram.com/ziayouright" className="text-pink-600 hover:underline">
+                          instagram.com/ziayouright
+                        </a>
+                      </div>
+                      <div className="flex items-center space-x-3">
+                        <Linkedin className="h-5 w-5 text-blue-700" />
+                        <a
+                          href="https://www.linkedin.com/in/ziaul-haque-40b23a241"
+                          className="text-blue-700 hover:underline"
+                        >
+                          LinkedIn Profile
+                        </a>
+                      </div>
+                    </div>
+
+                    <Separator />
+
+                    <div>
+                      <h4 className="font-semibold mb-3">Business Hours</h4>
+                      <div className="space-y-2 text-sm">
+                        <div className="flex justify-between">
+                          <span>Monday - Friday:</span>
+                          <span>9:00 AM - 6:00 PM</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span>Saturday:</span>
+                          <span>10:00 AM - 4:00 PM</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span>Sunday:</span>
+                          <span>Closed</span>
+                        </div>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+            </div>
+          )}
+
+          {activeSection === "blog" && (
+            <div className="space-y-8">
+              <div className="text-center mb-8">
+                <h2 className="text-3xl font-bold mb-4">Blog & Insights</h2>
+                <p className="text-lg text-gray-600">
+                  Industry insights, tips, and updates from the world of merchandising and web development.
+                </p>
+              </div>
+
+              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <Card>
+                  <CardContent className="p-6">
+                    <img
+                      src="/placeholder.svg?height=200&width=300"
+                      alt="Blog post"
+                      className="w-full h-48 object-cover rounded mb-4"
+                    />
+                    <h3 className="text-xl font-bold mb-2">
+                      Understanding Fabric Consumption in Garment Manufacturing
+                    </h3>
+                    <p className="text-gray-600 mb-4">
+                      Learn the fundamentals of calculating fabric consumption for different garment types...
+                    </p>
+                    <Button variant="outline">Read More</Button>
+                  </CardContent>
+                </Card>
+
+                <Card>
+                  <CardContent className="p-6">
+                    <img
+                      src="/placeholder.svg?height=200&width=300"
+                      alt="Blog post"
+                      className="w-full h-48 object-cover rounded mb-4"
+                    />
+                    <h3 className="text-xl font-bold mb-2">Cost of Making (CM) Calculation Methods</h3>
+                    <p className="text-gray-600 mb-4">
+                      Explore different approaches to calculating CM costs in garment production...
+                    </p>
+                    <Button variant="outline">Read More</Button>
+                  </CardContent>
+                </Card>
+
+                <Card>
+                  <CardContent className="p-6">
+                    <img
+                      src="/placeholder.svg?height=200&width=300"
+                      alt="Blog post"
+                      className="w-full h-48 object-cover rounded mb-4"
+                    />
+                    <h3 className="text-xl font-bold mb-2">Modern Web Solutions for Fashion Businesses</h3>
+                    <p className="text-gray-600 mb-4">
+                      How digital transformation is changing the fashion and apparel industry...
+                    </p>
+                    <Button variant="outline">Read More</Button>
+                  </CardContent>
+                </Card>
+              </div>
+            </div>
+          )}
+        </main>
+      </div>
+    </div>
+  )
+}

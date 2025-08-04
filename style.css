@@ -1,0 +1,309 @@
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600&display=swap');
+
+
+/* Fonts */
+:root {
+    --default-font: "Roboto",  system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", "Liberation Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+    --heading-font: "Questrial",  sans-serif;
+    --nav-font: "Noto Sans",  sans-serif;
+  }
+  
+  /* Global Colors - The following color variables are used throughout the website. Updating them here will change the color scheme of the entire website */
+  :root { 
+    --background-color: #ffffff; /* Background color for the entire website, including individual sections */
+    --default-color: #0a0f14; /* Default color used for the majority of the text content across the entire website */
+    --heading-color: #0f2943; /* Color for headings, subheadings and title throughout the website */
+    --accent-color: #e87532; /* Accent color that represents your brand on the website. It's used for buttons, links, and other elements that need to stand out */
+    --surface-color: #ffffff; /* The surface color is used as a background of boxed elements within sections, such as cards, icon boxes, or other elements that require a visual separation from the global background. */
+    --contrast-color: #ffffff; /* Contrast color for text, ensuring readability against backgrounds of accent, heading, or default colors. */
+  }
+  
+  /* Nav Menu Colors - The following color variables are used specifically for the navigation menu. They are separate from the global colors to allow for more customization options */
+  :root {
+    --nav-color: #0a0f14;  /* The default color of the main navmenu links */
+    --nav-hover-color: #e87532; /* Applied to main navmenu links when they are hovered over or active */
+    --nav-mobile-background-color: #ffffff; /* Used as the background color for mobile navigation menu */
+    --nav-dropdown-background-color: #ffffff; /* Used as the background color for dropdown items that appear when hovering over primary navigation items */
+    --nav-dropdown-color: #0a0f14; /* Used for navigation links of the dropdown items in the navigation menu. */
+    --nav-dropdown-hover-color: #e87532; /* Similar to --nav-hover-color, this color is applied to dropdown navigation links when they are hovered over. */
+  }
+  
+  /* Color Presets - These classes override global colors when applied to any section or element, providing reuse of the sam color scheme. */
+  
+  .light-background {
+    --background-color: #faf9fb;
+    --surface-color: #ffffff;
+  }
+  
+  .dark-background {
+    --background-color: #060606;
+    --default-color: #ffffff;
+    --heading-color: #ffffff;
+    --surface-color: #252525;
+    --contrast-color: #ffffff;
+  }
+  
+  /* Smooth scroll */
+  :root {
+    scroll-behavior: smooth;
+  }
+  
+/* Apply Times New Roman alternative to all text */
+body {
+      margin: 0;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: #f4f4f8;
+  color: #333;
+}
+
+
+
+
+.sidebar {
+  border-right: 1px solid #ddd;
+  text-align: center;
+  font-size: large;
+  font-family: 'Times New Roman', Times, serif;
+}
+
+.nav-link.active {
+  background-color: #0d6efd;
+  color: #fff !important;
+  font-weight: bold;
+}
+
+/* Step navigation button styling */
+.step-navigation {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 40px;
+}
+
+.step-btn {
+  z-index: 1000;
+}
+
+@media (max-width: 767px) {
+  .step-navigation {
+    position: relative;
+    height: 0;
+  }
+
+  .step-btn {
+    position: fixed;
+    top: 50%;
+    transform: translateY(-50%);
+    padding: 10px 16px;
+    font-size: 20px;
+    border-radius: 50%;
+  }
+
+  .prev-btn {
+    left: 10px;
+  }
+
+  .next-btn {
+    right: 10px;
+  }
+}
+/* Line-Specific Styles */
+.line1 {
+    font-size: 40px;
+    font-weight: 400;
+    color: #ffffff; /* Lighter Gray */
+}
+
+.line2 {
+    font-size: 40px;
+    font-weight: 700;
+    color: #ffffff; /* Highlighted color */
+}
+
+.line3 {
+    font-size: 35px;
+    font-weight: 600;
+    color: #000; /* Black */
+}
+
+.line4 {
+    font-size: 40px;
+    font-weight: 700;
+    color: #007bff; /* Blue */
+}
+
+/* Skills Section */
+.skills {
+    padding: 5em 0;
+  }
+
+ 
+  
+  .skills .skill-box {
+    background: #fff;
+    padding: 2em;
+    border-radius: 10px;
+    box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+    text-align: center;
+    position: cover;
+  }
+  
+  .skills .skill-box h3 {
+    font-size: 1.5rem;
+    font-weight: bold;
+    margin-bottom: 15px;
+  }
+  
+  .skills .skill-box p {
+    font-size: 1.1rem;
+    margin-bottom: 20px;
+  }
+  
+  .skills .progress {
+    height: 8px;
+    background-color: #f1f1f1;
+    border-radius: 10px;
+    margin-top: 10px;
+  }
+  
+  .skills .progress-bar {
+    height: 100%;
+    background-color: #007bff;
+    border-radius: 10px;
+  }
+  
+  .skills .progress-bar[aria-valuenow="97"] {
+    background-color: #28a745; /* Green for Merchandising */
+  }
+  
+  .skills .progress-bar[aria-valuenow="90"] {
+    background-color: #007bff; /* Blue for HTML */
+  }
+  
+  .skills .progress-bar[aria-valuenow="80"] {
+    background-color: #f39c12; /* Yellow for CSS */
+  }
+  
+  .skills .progress-bar[aria-valuenow="65"] {
+    background-color: #e74c3c; /* Red for JavaScript */
+  }
+  
+  .skills .text-end {
+    font-weight: bold;
+    color: #333;
+  }
+  
+  @media (max-width: 768px) {
+    .skills .skill-box {
+      margin-bottom: 20px;
+    }
+  }
+  .hero-heading {
+    font-family: 'Noto Serif', serif;  /* Times New Roman alternative */
+    font-weight: 700;
+    text-align: left;  /* Align left or center as needed */
+    color: #222;  /* Dark color */
+}
+
+/* Social Icons */
+.social-icons a {
+    color: black;
+    margin-left: 10px;
+    transition: color 0.3s ease;
+}
+
+.social-icons a:hover {
+    color: #007bff;
+}
+
+#additionalInfo, #additionalInfoNew, #additionalInfoNew1, #additionalInfoNew2, #additionalInfoNew3, #additionalInfoNew4, #additionalInfoNew5, 
+#additionalInfoNew6, #additionalInfoNew7, #additionalInfoNew8, #additionalInfoNew9, #additionalInfoNew10, #additionalInfoNew11, #additionalInfoNew12,
+ #additionalInfoNew13, #additionalInfoNew14
+{
+  display: none;
+}
+
+.list-group-item {
+  border: none;
+  font-size: 1rem;
+}
+
+
+ .no-print {
+      display: block;
+    }
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+    }
+
+
+
+
+
+
+
+.whats-new-app {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 2rem;
+}
+
+.spotlight {
+  text-align: center;
+  background: linear-gradient(to right, #0f2027, #203a43, #2c5364);
+  color: white;
+  padding: 2rem;
+  border-radius: 12px;
+  margin-bottom: 2rem;
+}
+
+.spotlight h1 {
+  margin: 0;
+  font-size: 2.5rem;
+}
+
+.dynamic-content {
+  width: 100%;
+  height: 400px;
+  border: none;
+  border-radius: 8px;
+  margin-bottom: 2rem;
+}
+
+.explore-more {
+  background: white;
+  border-radius: 8px;
+  padding: 1.5rem;
+  box-shadow: 0 0 12px rgba(0, 0, 0, 0.05);
+}
+
+.explore-more h2 {
+  margin-top: 0;
+}
+
+.explore-more ul {
+  list-style-type: none;
+  padding: 0;
+}
+
+.explore-more li {
+  margin-bottom: 0.5rem;
+}
+
+.explore-more a {
+  text-decoration: none;
+  color: #007bff;
+  transition: color 0.3s ease;
+}
+
+.explore-more a:hover {
+  color: #0056b3;
+}
+
+
+@media (max-width: 576px) { /* xs/sm breakpoint */
+  .responsive1-text {
+    font-size: 0.40rem; /* ~text-xs */
+  }
+}

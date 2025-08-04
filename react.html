@@ -1,0 +1,1121 @@
+import React, { useState, useEffect, useCallback } from 'react';
+
+// Assume Tailwind CSS is configured in your project.
+// No direct CSS imports needed here if using Tailwind utility classes.
+// For Bootstrap Icons, you'd typically link them in public/index.html or use a React icon library.
+// For simplicity, I'll use inline SVGs or assume Bootstrap Icons CDN is in public/index.html.
+
+// Helper for dynamic content (simulates wp_localize_script for a standalone app)
+// In a real WordPress React theme, these would be passed from PHP.
+const MerchWeb = {
+    partials_url: '/', // Assuming partials are at the root for a standalone React app
+    home_partial: 'home', // 'home' will map to the Home component
+    rest_url: 'https://brightfuturei.com/wp-json/', // Your WordPress REST API URL
+};
+
+// --- Utility Functions (equivalent to some in script.js) ---
+const formatDate = (dateString) => {
+    if (!dateString) return '';
+    const date = new Date(dateString);
+    return date.toISOString().split('T')[0];
+};
+
+// --- Calculator Constants (from script.js) ---
+const YARN_FABRIC_CONSTANTS = {
+    'fleece': 6000,
+    'sj': 6000,
+    'terry': 6000,
+    'interlock': 6000,
+    'pique': 6000,
+    'lacost': 6000,
+    'lycra-lacost': 6000,
+    'rib-1x1': 6000,
+    'rib-2x1': 6000,
+    'lycra-rib-1x1': 6000,
+    'lycra-rib-2x1': 6000,
+};
+
+// --- React Components ---
+
+// Navbar Component
+const Navbar = ({ toggleOffcanvas }) => {
+    return (
+        <nav className="fixed top-0 left-0 right-0 z-50 bg-gray-800 text-white shadow-md">
+            <div className="container mx-auto flex items-center justify-between p-4 lg:px-8">
+                {/* Mobile Toggler */}
+                <button
+                    className="block lg:hidden text-white focus:outline-none"
+                    onClick={toggleOffcanvas}
+                >
+                    <span className="sr-only">Open menu</span>
+                    <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                    </svg>
+                </button>
+
+                {/* Brand */}
+                <a className="text-xl font-bold ml-2" href="#">Merch & Web</a>
+
+                {/* Social Icons Desktop */}
+                <div className="hidden lg:flex items-center space-x-2">
+                    <a href="https://www.facebook.com/ziayouright" target="_blank" className="p-2 rounded-md bg-[#1877F2] text-white hover:opacity-90 transition-opacity">
+                        <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path fillRule="evenodd" d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33V22C17.343 21.128 22 16.991 22 12z" clipRule="evenodd" /></svg>
+                    </a>
+                    <a href="https://www.instagram.com/ziayouright" target="_blank" className="p-2 rounded-md bg-gradient-to-br from-[#833AB4] via-[#E1306C] to-[#FD1D1D] text-white hover:opacity-90 transition-opacity">
+                        <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path fillRule="evenodd" d="M12.315 2c2.43 0 2.715.01 3.653.047 1.05.035 1.8.19 2.413.469.658.298 1.177.693 1.633 1.149.456.456.851.975 1.149 1.633.279.613.434 1.363.469 2.413.037.938.047 1.217.047 3.653 0 2.436-.01 2.72-.047 3.653-.035 1.05-.19 1.8-.469 2.413-.298.658-.693 1.177-1.149 1.633-.456.456-.975.851-1.633 1.149-.613.279-1.363.434-2.413.469-.938.037-1.217.047-3.653.047-2.436 0-2.72-.01-3.653-.047-10.5-.035-1.8-.19-2.413-.469-.658-.298-1.177-.693-1.633-1.149-.456-.456-.851-.975-1.149-1.633-.279-.613-.434-1.363-.469-2.413-.037-.938-.047-1.217-.047-3.653 0-2.436.01-2.72.047-3.653.035-1.05.19-1.8.469-2.413.298-.658.693-1.177 1.149-1.633.456-.456.975-.851 1.633-1.149.613-.279 1.363-.434 2.413-.469.938-.037 1.217-.047 3.653-.047zm0 2.163c-2.43 0-2.715.01-3.653.047-1.05.035-1.8.19-2.413.469-.658.298-1.177.693-1.633 1.149-.456.456-.851.975-1.149 1.633-.279.613-.434 1.363-.469 2.413-.037.938-.047 1.217-.047 3.653 0 2.436.01 2.72.047 3.653.035 1.05.19 1.8.469 2.413.298.658.693 1.177 1.149 1.633.456.456.975.851 1.633 1.149.613.279 1.363.434 2.413.469.938.037 1.217.047 3.653.047 2.436 0 2.72-.01 3.653-.047 1.05-.035 1.8-.19 2.413-.469.658-.298 1.177-.693 1.633-1.149.456-.456.851-.975 1.149-1.633.279-.613.434-1.363.469-2.413.037-.938.047-1.217.047-3.653 0-2.436-.01-2.72-.047-3.653-.035-1.05-.19-1.8-.469-2.413-.298-.658-.693-1.177-1.149-1.633-.456-.456-.975-.851-1.149-1.633-.279-.613-.434-1.363-.469-2.413-.037-.938-.047-1.217-.047-3.653z" clipRule="evenodd" /></svg>
+                    </a>
+                    <a href="https://www.linkedin.com/in/ziaul-haque-40b23a241?lipi=urn%3Ali%3Apage%3Ad_flagship3_profile_view_base_contact_details%3ByMB3o5kBR0iy8aRx%2B3Mx0g%3D%3D" target="_blank" className="p-2 rounded-md bg-[#0077B5] text-white hover:opacity-90 transition-opacity">
+                        <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 2h-17A1.5 1.5 0 002 3.5v17A1.5 1.5 0 003.5 22h17a1.5 1.5 0 001.5-1.5v-17A1.5 1.5 0 0020.5 2zM8 19H5v-9h3zM6.5 8.25A1.75 1.75 0 118.25 6.5 1.75 1.75 0 016.5 8.25zM19 19h-3v-4.75c0-1.76-.75-2.25-2-2.25s-2 1.5-2 2.25V19h-3V10h3v1.5c.75-1 2-2.5 3-2.5 2.25 0 3 1.5 3 4.25V19z" /></svg>
+                    </a>
+                </div>
+            </div>
+        </nav>
+    );
+};
+
+// Sidebar Component
+const Sidebar = ({ activePage, setActivePage, isOffcanvasOpen, toggleOffcanvas }) => {
+    const navItems = [
+        { name: 'Home', path: 'home' },
+        { name: 'Services', path: 'services' },
+        { name: 'Fabric Consumption', path: 'consumption' },
+        { name: 'Cm', path: 'cm' },
+        { name: 'Yarn Count', path: 'yarnCount' },
+        { name: 'Costing', path: 'costing' },
+        { name: 'About Me', path: 'aboutMe' },
+        { name: 'Contact Me', path: 'contact' },
+        { name: 'Blog', path: 'blog' },
+    ];
+
+    const renderNavLinks = (isMobile = false) => (
+        <ul className={`flex flex-col mt-3 ${isMobile ? 'space-y-2' : ''}`}>
+            {navItems.map((item) => (
+                <li key={item.path} className="nav-item">
+                    <a
+                        href="#"
+                        className={`block px-4 py-2 rounded-md transition-colors duration-200
+                                    ${activePage === item.path ? 'bg-blue-600 text-white font-bold' : 'text-gray-800 hover:bg-gray-200 hover:text-blue-600'}`}
+                        onClick={(e) => {
+                            e.preventDefault();
+                            setActivePage(item.path);
+                            if (isMobile) {
+                                toggleOffcanvas(); // Close offcanvas on mobile after click
+                            }
+                        }}
+                    >
+                        {item.name}
+                    </a>
+                </li>
+            ))}
+        </ul>
+    );
+
+    return (
+        <>
+            {/* Desktop Sidebar */}
+            <nav className="hidden lg:block fixed top-14 left-0 w-64 h-[calc(100vh-56px)] bg-gray-100 shadow-md p-4 overflow-y-auto">
+                {renderNavLinks()}
+            </nav>
+
+            {/* Mobile Offcanvas Sidebar */}
+            <div
+                className={`fixed inset-y-0 left-0 w-64 bg-white shadow-lg transform ${isOffcanvasOpen ? 'translate-x-0' : '-translate-x-full'} transition-transform duration-300 ease-in-out z-50 lg:hidden`}
+            >
+                <div className="flex items-center justify-between p-4 border-b">
+                    <h5 className="text-lg font-semibold">Steps</h5>
+                    <button onClick={toggleOffcanvas} className="text-gray-600 hover:text-gray-900 focus:outline-none">
+                        <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+                <div className="p-4">
+                    {renderNavLinks(true)}
+                </div>
+            </div>
+            {isOffcanvasOpen && (
+                <div
+                    className="fixed inset-0 bg-black bg-opacity-50 z-40 lg:hidden"
+                    onClick={toggleOffcanvas}
+                ></div>
+            )}
+        </>
+    );
+};
+
+// --- Page Components (Converted from HTML Partials) ---
+
+// Home Component (from Home.html)
+const Home = ({ setActivePage }) => {
+    return (
+        <section className="py-10 text-center md:text-left bg-gray-800 text-white rounded-lg shadow-lg">
+            <div className="container mx-auto px-4">
+                <div className="flex flex-col md:flex-row items-center justify-center gap-8">
+                    <div className="md:w-1/2">
+                        <h1 className="text-4xl md:text-5xl font-bold leading-tight">
+                            You have the ability <br className="hidden md:block" /> <span className="text-blue-400">to go beyond!</span>
+                        </h1>
+                        <p className="text-lg mt-4">
+                            Apparel merchandising expertise meets modern web development — offering you the skills, strategies, and solutions to grow in both industries.
+                        </p>
+                        <div className="mt-6">
+                            <button
+                                onClick={() => setActivePage('services')}
+                                className="px-6 py-3 bg-blue-600 text-white text-lg font-semibold rounded-md hover:bg-blue-700 transition-colors duration-300"
+                            >
+                                Get Free Consultation
+                            </button>
+                        </div>
+                    </div>
+                    <div className="md:w-1/2 flex justify-center mt-8 md:mt-0">
+                        <img src="https://placehold.co/400x300/E0E0E0/333333?text=Consultant" alt="Apparel and Web Consultant" className="w-full max-w-md rounded-lg shadow-xl" />
+                    </div>
+                </div>
+            </div>
+
+            <div className="container mx-auto px-4 py-12 mt-12 bg-white text-gray-800 rounded-lg shadow-inner">
+                <h2 className="text-3xl font-bold text-center text-blue-600 mb-8">Why Choose Me</h2>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    {/* Experience */}
+                    <div className="p-6 shadow-md h-full bg-white rounded-lg border-l-4 border-blue-500">
+                        <h5 className="font-bold text-lg mb-2">
+                            <i className="bi bi-patch-check-fill text-blue-500 mr-2"></i>13+ Years in Apparel Merchandising
+                        </h5>
+                        <p className="text-gray-700">I've worked directly with global buyers and factories to ensure quality sourcing, timely production, and cost-effective solutions. I understand the real-world challenges of the apparel business.</p>
+                    </div>
+
+                    {/* Web Dev Skill */}
+                    <div className="p-6 shadow-md h-full bg-white rounded-lg border-l-4 border-blue-500">
+                        <h5 className="font-bold text-lg mb-2">
+                            <i className="bi bi-laptop-fill text-blue-500 mr-2"></i>Modern Web Development Expertise
+                        </h5>
+                        <p className="text-gray-700">From building professional websites to responsive HTML email templates, I use the latest tools like React, Tailwind, and Bootstrap to bring your brand online — beautifully and efficiently.</p>
+                    </div>
+
+                    {/* Real-World Perspective */}
+                    <div className="p-6 shadow-md h-full bg-white rounded-lg border-l-4 border-blue-500">
+                        <h5 className="font-bold text-lg mb-2">
+                            <i className="bi bi-lightbulb-fill text-blue-500 mr-2"></i>A Practical, Business-Focused Mindset
+                        </h5>
+                        <p className="text-gray-700">My solutions aren’t just creative — they’re built to work in the real world. Whether it's optimizing lead times or launching your brand online, I focus on what delivers results.</p>
+                    </div>
+
+                    {/* One-on-One Support */}
+                    <div className="p-6 shadow-md h-full bg-white rounded-lg border-l-4 border-blue-500">
+                        <h5 className="font-bold text-lg mb-2">
+                            <i className="bi bi-person-fill text-blue-500 mr-2"></i>Personalized, Honest Support
+                        </h5>
+                        <p className="text-gray-700">You’ll work directly with me — not an agency or middleman. I’m committed to transparency, fast communication, and building long-term partnerships you can count on.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    );
+};
+
+// Services Component (from Services.html)
+const Services = ({ setActivePage }) => {
+    return (
+        <section className="py-12 bg-gray-50" id="services">
+            <div className="container mx-auto px-4">
+                <h2 className="text-4xl font-bold text-center mb-12 text-gray-800">My Services</h2>
+
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-start">
+                    {/* Merchandising Services */}
+                    <div className="bg-white p-8 shadow-lg rounded-lg h-full border-l-4 border-blue-600">
+                        <h3 className="text-3xl font-bold text-blue-600 mb-4">Apparel Merchandising Services</h3>
+                        <p className="text-lg text-gray-700 mb-6">With over 13 years in the apparel industry, I offer full-cycle merchandising support — from product development to shipment. I’ve worked closely with buyers and factories, managing every detail to ensure smooth execution and high-quality results.</p>
+                        <ul className="list-none p-0 space-y-4">
+                            <li className="flex items-start text-gray-800">
+                                <span className="text-green-500 text-xl mr-3">✅</span>
+                                <div>
+                                    <strong className="font-semibold">Product Sourcing:</strong> Connect with reliable factories at competitive prices.
+                                </div>
+                            </li>
+                            <li className="flex items-start text-gray-800">
+                                <span className="text-green-500 text-xl mr-3">✅</span>
+                                <div>
+                                    <strong className="font-semibold">Order & Production Management:</strong> Timely follow-ups, approvals, and updates — every step of the way.
+                                </div>
+                            </li>
+                            <li className="flex items-start text-gray-800">
+                                <span className="text-green-500 text-xl mr-3">✅</span>
+                                <div>
+                                    <strong className="font-semibold">Costing & Negotiation:</strong> Realistic pricing based on market conditions.
+                                </div>
+                            </li>
+                            <li className="flex items-start text-gray-800">
+                                <span className="text-green-500 text-xl mr-3">✅</span>
+                                <div>
+                                    <strong className="font-semibold">Buyer Communication:</strong> Smooth handling of tech packs, revisions, and delivery plans.
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+
+                    {/* Web Solutions */}
+                    <div className="bg-white p-8 shadow-lg rounded-lg h-full border-l-4 border-green-600">
+                        <h3 className="text-3xl font-bold text-green-600 mb-4">Web Development & Digital Solutions</h3>
+                        <p className="text-lg text-gray-700 mb-6">I build responsive, fast, and user-friendly websites tailored to your brand or business. Whether you're a startup, small business, or personal brand — I help you stand out online with clean code and modern design.</p>
+                        <ul className="list-none p-0 space-y-4">
+                            <li className="flex items-start text-gray-800">
+                                <span className="text-blue-500 text-xl mr-3">💻</span>
+                                <div>
+                                    <strong className="font-semibold">Custom Website Development:</strong> Using React, Bootstrap, or WordPress to match your goals.
+                                </div>
+                            </li>
+                            <li className="flex items-start text-gray-800">
+                                <span className="text-blue-500 text-xl mr-3">💌</span>
+                                <div>
+                                    <strong className="font-semibold">HTML Email Templates:</strong> Mobile-friendly designs that work across all major platforms.
+                                </div>
+                            </li>
+                            <li className="flex items-start text-gray-800">
+                                <span className="text-blue-500 text-xl mr-3">🧩</span>
+                                <div>
+                                    <strong className="font-semibold">Landing Pages & Portfolios:</strong> Designed to convert and showcase your work beautifully.
+                                </div>
+                            </li>
+                            <li className="flex items-start text-gray-800">
+                                <span className="text-blue-500 text-xl mr-3">🛠️</span>
+                                <div>
+                                    <strong className="font-semibold">Ongoing Support:</strong> Need edits or fixes? I’m just a message away.
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                {/* CTA Button */}
+                <div className="text-center mt-12">
+                    <a href="#contact" className="px-8 py-4 bg-blue-600 text-white text-xl font-semibold rounded-lg hover:bg-blue-700 transition-colors duration-300">Let's Work Together</a>
+                </div>
+            </div>
+        </section>
+    );
+};
+
+// Consumption Component (from Consumption.html)
+const Consumption = () => {
+    const [bodyLength, setBodyLength] = useState('');
+    const [chest, setChest] = useState('');
+    const [sleeveLength, setSleeveLength] = useState('');
+    const [gsm, setGsm] = useState('');
+    const [wastage, setWastage] = useState('');
+    const [output, setOutput] = useState('Result:');
+    const [outputColor, setOutputColor] = useState('text-gray-800');
+
+    // Neck Rib
+    const [neckWidth, setNeckWidth] = useState('');
+    const [ribHeight, setRibHeight] = useState('');
+    const [frontNeckDrop, setFrontNeckDrop] = useState('');
+    const [gsm1, setGsm1] = useState('');
+    const [wastage1, setWastage1] = useState('');
+    const [output1, setOutput1] = useState('Result:');
+    const [output1Color, setOutput1Color] = useState('text-gray-800');
+
+    // Trouser/Legging
+    const [frontRise, setFrontRise] = useState('');
+    const [backRise, setBackRise] = useState('');
+    const [inseamLength, setInseamLength] = useState('');
+    const [thai, setThai] = useState('');
+    const [waistBandHeight, setWaistBandHeight] = useState('');
+    const [gsm2, setGsm2] = useState('');
+    const [wastage2, setWastage2] = useState('');
+    const [output3, setOutput3] = useState('Result:');
+    const [output3Color, setOutput3Color] = useState('text-gray-800');
+
+    // Pocket
+    const [pocketWidth, setPocketWidth] = useState('');
+    const [pocketHeight, setPocketHeight] = useState('');
+    const [gsm8, setGsm8] = useState('');
+    const [wastage8, setWastage8] = useState('');
+    const [output8, setOutput8] = useState('Result:');
+    const [output8Color, setOutput8Color] = useState('text-gray-800');
+
+    // Collar
+    const [collarLength, setCollarLength] = useState('');
+    const [collarHeight, setCollarHeight] = useState('');
+    const [wastage9, setWastage9] = useState('');
+    const [output9, setOutput9] = useState('Result:');
+    const [output9Color, setOutput9Color] = useState('text-gray-800');
+
+    // Cuff
+    const [sleeveOpening, setSleeveOpening] = useState('');
+    const [cuffHeight, setCuffHeight] = useState('');
+    const [wastage10, setWastage10] = useState('');
+    const [output10, setOutput10] = useState('Result:');
+    const [output10Color, setOutput10Color] = useState('text-gray-800');
+
+
+    // Accordion state
+    const [openAccordion, setOpenAccordion] = useState('body'); // 'body', 'rib', 'trouser', etc.
+
+    const toggleAccordion = (section) => {
+        setOpenAccordion(openAccordion === section ? null : section);
+    };
+
+    // --- T-shirt Consumption ---
+    const calculate = () => {
+        const bl = parseFloat(bodyLength);
+        const ch = parseFloat(chest);
+        const sl = parseFloat(sleeveLength);
+        const g = parseFloat(gsm);
+        const w = parseFloat(wastage);
+
+        if (isNaN(bl) || isNaN(ch) || isNaN(sl) || isNaN(g) || isNaN(w) || bl <= 0 || ch <= 0 || sl <= 0 || g <= 0) {
+            setOutput("Please enter valid positive numbers for all fields.");
+            setOutputColor("text-red-600");
+            return;
+        }
+
+        const result = (((bl + sl + 6) * (ch + 4) * g * 2 / 10000000) * 12) * (1 + w / 100);
+        setOutput(`${result.toFixed(2)} / Kgs Fabric`);
+        setOutputColor("text-green-600");
+    };
+
+    const clearInputs = () => {
+        setBodyLength('');
+        setChest('');
+        setSleeveLength('');
+        setGsm('');
+        setWastage('');
+        setOutput('Result:');
+        setOutputColor('text-gray-800');
+    };
+
+    // --- Neck Rib Consumption ---
+    const calculate1 = () => {
+        const nw = parseFloat(neckWidth);
+        const rh = parseFloat(ribHeight);
+        const fnd = parseFloat(frontNeckDrop);
+        const g1 = parseFloat(gsm1);
+        const w1 = parseFloat(wastage1);
+
+        if (isNaN(nw) || isNaN(rh) || isNaN(fnd) || isNaN(g1) || isNaN(w1) || nw <= 0 || rh <= 0 || fnd <= 0 || g1 <= 0) {
+            setOutput1("Please enter valid positive numbers for all fields.");
+            setOutput1Color("text-red-600");
+            return;
+        }
+
+        const result = (((((nw * 2) + 4 + fnd) * ((rh * 2) + 2) * g1) / 10000000) * 12) * (1 + w1 / 100);
+        setOutput1(`${result.toFixed(2)} / Kgs Rib`);
+        setOutput1Color("text-green-600");
+    };
+
+    const clearInputs1 = () => {
+        setNeckWidth('');
+        setRibHeight('');
+        setFrontNeckDrop('');
+        setGsm1('');
+        setWastage1('');
+        setOutput1('Result:');
+        setOutput1Color('text-gray-800');
+    };
+
+    // --- Trouser/Legging Consumption ---
+    const calculate3 = () => {
+        const fr = parseFloat(frontRise);
+        const br = parseFloat(backRise);
+        const il = parseFloat(inseamLength);
+        const th = parseFloat(thai);
+        const wbh = parseFloat(waistBandHeight);
+        const g2 = parseFloat(gsm2);
+        const w2 = parseFloat(wastage2);
+
+        if (isNaN(fr) || isNaN(br) || isNaN(il) || isNaN(th) || isNaN(wbh) || isNaN(g2) || isNaN(w2) || fr <= 0 || br <= 0 || il <= 0 || th <= 0 || wbh <= 0 || g2 <= 0) {
+            setOutput3("Please enter valid positive numbers for all fields.");
+            setOutput3Color("text-red-600");
+            return;
+        }
+
+        const result = (((((fr + br) / 2) + 4 + (il + (wbh * 2) + 6)) * ((th + 4) * 4) * g2 / 10000000) * 12) * (1 + w2 / 100);
+        setOutput3(`${result.toFixed(2)} / Kgs Fabric`);
+        setOutput3Color("text-green-600");
+    };
+
+    const clearInputs3 = () => {
+        setFrontRise('');
+        setBackRise('');
+        setInseamLength('');
+        setThai('');
+        setWaistBandHeight('');
+        setGsm2('');
+        setWastage2('');
+        setOutput3('Result:');
+        setOutput3Color('text-gray-800');
+    };
+
+    // --- Pocket Consumption ---
+    const calculate8 = () => {
+        const pw = parseFloat(pocketWidth);
+        const ph = parseFloat(pocketHeight);
+        const g8 = parseFloat(gsm8);
+        const w8 = parseFloat(wastage8);
+
+        if (isNaN(pw) || isNaN(ph) || isNaN(g8) || isNaN(w8) || pw <= 0 || ph <= 0 || g8 <= 0) {
+            setOutput8("Please enter valid positive numbers for all fields.");
+            setOutput8Color("text-red-600");
+            return;
+        }
+
+        const result = (((pw + 4) * (ph + 4) * g8 / 10000000) * 12) * (1 + w8 / 100);
+        setOutput8(`${result.toFixed(2)} / Kgs Fabric`);
+        setOutput8Color("text-green-600");
+    };
+
+    const clearInputs8 = () => {
+        setPocketWidth('');
+        setPocketHeight('');
+        setGsm8('');
+        setWastage8('');
+        setOutput8('Result:');
+        setOutput8Color('text-gray-800');
+    };
+
+    // --- Collar Consumption ---
+    const calculate9 = () => {
+        const cl = parseFloat(collarLength);
+        const ch = parseFloat(collarHeight);
+        const w9 = parseFloat(wastage9);
+
+        if (isNaN(cl) || isNaN(ch) || isNaN(w9) || cl <= 0 || ch <= 0) {
+            setOutput9("Please enter valid positive numbers for all fields.");
+            setOutput9Color("text-red-600");
+            return;
+        }
+
+        const result = (((cl + 1) * (ch + 1) * 0.00009090 * 12)) * (1 + w9 / 100);
+        setOutput9(`${result.toFixed(2)} / Kgs Fabric`);
+        setOutput9Color("text-green-600");
+    };
+
+    const clearInputs9 = () => {
+        setCollarLength('');
+        setCollarHeight('');
+        setWastage9('');
+        setOutput9('Result:');
+        setOutput9Color('text-gray-800');
+    };
+
+    // --- Cuff Consumption ---
+    const calculate10 = () => {
+        const so = parseFloat(sleeveOpening);
+        const ch = parseFloat(cuffHeight);
+        const w10 = parseFloat(wastage10);
+
+        if (isNaN(so) || isNaN(ch) || isNaN(w10) || so <= 0 || ch <= 0) {
+            setOutput10("Please enter valid positive numbers for all fields.");
+            setOutput10Color("text-red-600");
+            return;
+        }
+
+        const result = (((((so * 2) + 2) * (ch + 2) * 2) * 0.00009090 * 12)) * (1 + w10 / 100);
+        setOutput10(`${result.toFixed(2)} / Kgs Fabric`);
+        setOutput10Color("text-green-600");
+    };
+
+    const clearInputs10 = () => {
+        setSleeveOpening('');
+        setCuffHeight('');
+        setWastage10('');
+        setOutput10('Result:');
+        setOutput10Color('text-gray-800');
+    };
+
+    const saveResult = (resultText) => {
+        const fileName = prompt("Enter file name:", "result.txt");
+        if (fileName) {
+            const blob = new Blob([resultText], { type: 'text/plain' });
+            const link = document.createElement('a');
+            link.href = window.URL.createObjectURL(blob);
+            link.download = fileName;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+    };
+
+    return (
+        <section className="bg-white py-8 px-4 rounded-lg shadow-lg">
+            <div className="container mx-auto">
+                <h2 className="text-3xl font-bold text-center uppercase border-b-2 border-blue-500 pb-4 mb-8 text-gray-800">
+                    Fabric Consumption for Initial Costing
+                </h2>
+
+                <div className="accordion space-y-4">
+                    {/* Body Consumption Section */}
+                    <div className="accordion-item bg-white shadow-md rounded-md overflow-hidden">
+                        <h3 className="accordion-header">
+                            <button
+                                className="flex items-center justify-between w-full p-4 text-left font-bold text-lg text-blue-600 bg-gray-100 hover:bg-gray-200 focus:outline-none"
+                                onClick={() => toggleAccordion('body')}
+                            >
+                                🧵 Body Consumption for All Knitted Tops
+                                <svg className={`w-5 h-5 transition-transform duration-300 ${openAccordion === 'body' ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path></svg>
+                            </button>
+                        </h3>
+                        {openAccordion === 'body' && (
+                            <div className="accordion-body p-4 border-t border-gray-200">
+                                <form>
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        <div><label htmlFor="body_length" className="block text-sm font-medium text-gray-700">Body Length (cm)</label><input type="number" id="body_length" className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50" value={bodyLength} onChange={(e) => setBodyLength(e.target.value)} /></div>
+                                        <div><label htmlFor="chest" className="block text-sm font-medium text-gray-700">Chest (cm)</label><input type="number" id="chest" className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50" value={chest} onChange={(e) => setChest(e.target.value)} /></div>
+                                        <div><label htmlFor="sleeve_length" className="block text-sm font-medium text-gray-700">Sleeve Length (cm)</label><input type="number" id="sleeve_length" className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50" value={sleeveLength} onChange={(e) => setSleeveLength(e.target.value)} /></div>
+                                        <div><label htmlFor="gsm" className="block text-sm font-medium text-gray-700">Body Fabric GSM</label><input type="number" id="gsm" className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50" value={gsm} onChange={(e) => setGsm(e.target.value)} /></div>
+                                        <div><label htmlFor="wastage" className="block text-sm font-medium text-gray-700">Wastage %</label><input type="number" id="wastage" className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50" value={wastage} onChange={(e) => setWastage(e.target.value)} /></div>
+                                    </div>
+                                    <div className="mt-4">
+                                        <h5 className="text-blue-600 text-lg">🧮 Result:
+                                            <span id="output" className={`font-bold ml-2 bg-gray-100 px-3 py-1 inline-block rounded ${outputColor}`}>{output}</span>
+                                        </h5>
+                                    </div>
+                                    <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mt-4">
+                                        <button type="button" className="btn bg-blue-600 text-white hover:bg-blue-700 py-2 rounded-md" onClick={calculate}>Get Result</button>
+                                        <button type="button" className="btn bg-green-600 text-white hover:bg-green-700 py-2 rounded-md" onClick={() => saveResult(output)}>Save</button>
+                                        <button type="button" className="btn bg-red-600 text-white hover:bg-red-700 py-2 rounded-md" onClick={clearInputs}>Clear</button>
+                                    </div>
+                                </form>
+                            </div>
+                        )}
+                    </div>
+
+                    {/* Neck Rib Consumption */}
+                    <div className="accordion-item bg-white shadow-md rounded-md overflow-hidden">
+                        <h3 className="accordion-header">
+                            <button
+                                className="flex items-center justify-between w-full p-4 text-left font-bold text-lg text-blue-600 bg-gray-100 hover:bg-gray-200 focus:outline-none"
+                                onClick={() => toggleAccordion('rib')}
+                            >
+                                👕 Neck-Rib Consumption for Knitted Tops
+                                <svg className={`w-5 h-5 transition-transform duration-300 ${openAccordion === 'rib' ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path></svg>
+                            </button>
+                        </h3>
+                        {openAccordion === 'rib' && (
+                            <div className="accordion-body p-4 border-t border-gray-200">
+                                <form>
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        <div><label htmlFor="neck_width" className="block text-sm font-medium text-gray-700">Neck Width (cm)</label><input type="number" id="neck_width" className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50" value={neckWidth} onChange={(e) => setNeckWidth(e.target.value)} /></div>
+                                        <div><label htmlFor="rib_height" className="block text-sm font-medium text-gray-700">Rib Height (cm)</label><input type="number" id="rib_height" className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50" value={ribHeight} onChange={(e) => setRibHeight(e.target.value)} /></div>
+                                        <div><label htmlFor="front_neckdrop" className="block text-sm font-medium text-gray-700">Front Neck Drop (cm)</label><input type="number" id="front_neckdrop" className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50" value={frontNeckDrop} onChange={(e) => setFrontNeckDrop(e.target.value)} /></div>
+                                        <div><label htmlFor="gsm1" className="block text-sm font-medium text-gray-700">Rib GSM</label><input type="number" id="gsm1" className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50" value={gsm1} onChange={(e) => setGsm1(e.target.value)} /></div>
+                                        <div><label htmlFor="wastage1" className="block text-sm font-medium text-gray-700">Wastage %</label><input type="number" id="wastage1" className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50" value={wastage1} onChange={(e) => setWastage1(e.target.value)} /></div>
+                                    </div>
+                                    <div className="mt-4">
+                                        <h5 className="text-blue-600 text-lg">🧮 Result:
+                                            <span id="output1" className={`font-bold ml-2 bg-gray-100 px-3 py-1 inline-block rounded ${output1Color}`}>{output1}</span>
+                                        </h5>
+                                    </div>
+                                    <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mt-4">
+                                        <button type="button" className="btn bg-blue-600 text-white hover:bg-blue-700 py-2 rounded-md" onClick={calculate1}>Get Result</button>
+                                        <button type="button" className="btn bg-green-600 text-white hover:bg-green-700 py-2 rounded-md" onClick={() => saveResult(output1)}>Save</button>
+                                        <button type="button" className="btn bg-red-600 text-white hover:bg-red-700 py-2 rounded-md" onClick={clearInputs1}>Clear</button>
+                                    </div>
+                                </form>
+                            </div>
+                        )}
+                    </div>
+
+                    {/* Basic Trouser or Legging Consumption */}
+                    <div className="accordion-item bg-white shadow-md rounded-md overflow-hidden">
+                        <h3 className="accordion-header">
+                            <button
+                                className="flex items-center justify-between w-full p-4 text-left font-bold text-lg text-blue-600 bg-gray-100 hover:bg-gray-200 focus:outline-none"
+                                onClick={() => toggleAccordion('trouser')}
+                            >
+                                👖 Basic Trouser or Legging Consumption
+                                <svg className={`w-5 h-5 transition-transform duration-300 ${openAccordion === 'trouser' ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path></svg>
+                            </button>
+                        </h3>
+                        {openAccordion === 'trouser' && (
+                            <div className="accordion-body p-4 border-t border-gray-200">
+                                <form>
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        <div><label htmlFor="front_rise" className="block text-sm font-medium text-gray-700">Front Rise</label><input type="number" id="front_rise" className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50" value={frontRise} onChange={(e) => setFrontRise(e.target.value)} /></div>
+                                        <div><label htmlFor="inseam_length" className="block text-sm font-medium text-gray-700">Inseam Length</label><input type="number" id="inseam_length" className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50" value={inseamLength} onChange={(e) => setInseamLength(e.target.value)} /></div>
+                                        <div><label htmlFor="back_rise" className="block text-sm font-medium text-gray-700">Back Rise</label><input type="number" id="back_rise" className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50" value={backRise} onChange={(e) => setBackRise(e.target.value)} /></div>
+                                        <div><label htmlFor="thai" className="block text-sm font-medium text-gray-700">Thai</label><input type="number" id="thai" className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50" value={thai} onChange={(e) => setThai(e.target.value)} /></div>
+                                        <div><label htmlFor="waistBandHeight" className="block text-sm font-medium text-gray-700">Waistband Height</label><input type="number" id="waistBandHeight" className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50" value={waistBandHeight} onChange={(e) => setWaistBandHeight(e.target.value)} /></div>
+                                        <div><label htmlFor="gsm2" className="block text-sm font-medium text-gray-700">Main Fabric GSM</label><input type="number" id="gsm2" className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50" value={gsm2} onChange={(e) => setGsm2(e.target.value)} /></div>
+                                        <div><label htmlFor="wastage2" className="block text-sm font-medium text-gray-700">Wastage %</label><input type="number" id="wastage2" className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50" value={wastage2} onChange={(e) => setWastage2(e.target.value)} /></div>
+                                    </div>
+                                    <div className="mt-4">
+                                        <h5 className="text-blue-600 text-lg">🧮 Result: <span id="output3" className={`font-bold ml-2 bg-gray-100 px-3 py-1 inline-block rounded ${output3Color}`}>{output3}</span></h5>
+                                    </div>
+                                    <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mt-4">
+                                        <button type="button" className="btn bg-blue-600 text-white hover:bg-blue-700 py-2 rounded-md" onClick={calculate3}>Get Result</button>
+                                        <button type="button" className="btn bg-green-600 text-white hover:bg-green-700 py-2 rounded-md" onClick={() => saveResult(output3)}>Save</button>
+                                        <button type="button" className="btn bg-red-600 text-white hover:bg-red-700 py-2 rounded-md" onClick={clearInputs3}>Clear</button>
+                                    </div>
+                                </form>
+                            </div>
+                        )}
+                    </div>
+
+                    {/* Pocket Consumption Section */}
+                    <div className="accordion-item bg-white shadow-md rounded-md overflow-hidden">
+                        <h3 className="accordion-header">
+                            <button
+                                className="flex items-center justify-between w-full p-4 text-left font-bold text-lg text-blue-600 bg-gray-100 hover:bg-gray-200 focus:outline-none"
+                                onClick={() => toggleAccordion('pocket')}
+                            >
+                                🧥 Pocket Consumption (Back for Trouser & Front for Polo-Shirts)
+                                <svg className={`w-5 h-5 transition-transform duration-300 ${openAccordion === 'pocket' ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path></svg>
+                            </button>
+                        </h3>
+                        {openAccordion === 'pocket' && (
+                            <div className="accordion-body p-4 border-t border-gray-200">
+                                <form>
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        <div><label htmlFor="pocket_width" className="block text-sm font-medium text-gray-700">Pocket Width</label><input type="number" id="pocket_width" className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50" value={pocketWidth} onChange={(e) => setPocketWidth(e.target.value)} /></div>
+                                        <div><label htmlFor="pocket_height" className="block text-sm font-medium text-gray-700">Pocket Height</label><input type="number" id="pocket_height" className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50" value={pocketHeight} onChange={(e) => setPocketHeight(e.target.value)} /></div>
+                                        <div><label htmlFor="gsm8" className="block text-sm font-medium text-gray-700">Fabric GSM</label><input type="number" id="gsm8" className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50" value={gsm8} onChange={(e) => setGsm8(e.target.value)} /></div>
+                                        <div><label htmlFor="wastage8" className="block text-sm font-medium text-gray-700">Wastage %</label><input type="number" id="wastage8" className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50" value={wastage8} onChange={(e) => setWastage8(e.target.value)} /></div>
+                                    </div>
+                                    <div className="mt-4">
+                                        <h5 className="text-blue-600 text-lg">🧮 Result: <span id="output8" className={`font-bold ml-2 bg-gray-100 px-3 py-1 inline-block rounded ${output8Color}`}>{output8}</span></h5>
+                                    </div>
+                                    <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mt-4">
+                                        <button type="button" className="btn bg-blue-600 text-white hover:bg-blue-700 py-2 rounded-md" onClick={calculate8}>Get Result</button>
+                                        <button type="button" className="btn bg-green-600 text-white hover:bg-green-700 py-2 rounded-md" onClick={() => saveResult(output8)}>Save</button>
+                                        <button type="button" className="btn bg-red-600 text-white hover:bg-red-700 py-2 rounded-md" onClick={clearInputs8}>Clear</button>
+                                    </div>
+                                </form>
+                            </div>
+                        )}
+                    </div>
+
+                    {/* Collar Consumption Section */}
+                    <div className="accordion-item bg-white shadow-md rounded-md overflow-hidden">
+                        <h3 className="accordion-header">
+                            <button
+                                className="flex items-center justify-between w-full p-4 text-left font-bold text-lg text-blue-600 bg-gray-100 hover:bg-gray-200 focus:outline-none"
+                                onClick={() => toggleAccordion('collar')}
+                            >
+                                👔 Polo-Shirt Collar Consumption
+                                <svg className={`w-5 h-5 transition-transform duration-300 ${openAccordion === 'collar' ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path></svg>
+                            </button>
+                        </h3>
+                        {openAccordion === 'collar' && (
+                            <div className="accordion-body p-4 border-t border-gray-200">
+                                <form>
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        <div><label htmlFor="collarLength" className="block text-sm font-medium text-gray-700">Collar Length</label><input type="number" id="collarLength" className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50" value={collarLength} onChange={(e) => setCollarLength(e.target.value)} /></div>
+                                        <div><label htmlFor="collarHeight" className="block text-sm font-medium text-gray-700">Collar Height</label><input type="number" id="collarHeight" className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50" value={collarHeight} onChange={(e) => setCollarHeight(e.target.value)} /></div>
+                                        <div><label htmlFor="wastage9" className="block text-sm font-medium text-gray-700">Wastage %</label><input type="number" id="wastage9" className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50" value={wastage9} onChange={(e) => setWastage9(e.target.value)} /></div>
+                                    </div>
+                                    <div className="mt-4">
+                                        <h5 className="text-blue-600 text-lg">🧮 Result: <span id="output9" className={`font-bold ml-2 bg-gray-100 px-3 py-1 inline-block rounded ${output9Color}`}>{output9}</span></h5>
+                                    </div>
+                                    <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mt-4">
+                                        <button type="button" className="btn bg-blue-600 text-white hover:bg-blue-700 py-2 rounded-md" onClick={calculate9}>Get Result</button>
+                                        <button type="button" className="btn bg-green-600 text-white hover:bg-green-700 py-2 rounded-md" onClick={() => saveResult(output9)}>Save</button>
+                                        <button type="button" className="btn bg-red-600 text-white hover:bg-red-700 py-2 rounded-md" onClick={clearInputs9}>Clear</button>
+                                    </div>
+                                </form>
+                            </div>
+                        )}
+                    </div>
+
+                    {/* Cuff Consumption Section */}
+                    <div className="accordion-item bg-white shadow-md rounded-md overflow-hidden">
+                        <h3 className="accordion-header">
+                            <button
+                                className="flex items-center justify-between w-full p-4 text-left font-bold text-lg text-blue-600 bg-gray-100 hover:bg-gray-200 focus:outline-none"
+                                onClick={() => toggleAccordion('cuff')}
+                            >
+                                ✋ Polo-Shirt Cuff Consumption
+                                <svg className={`w-5 h-5 transition-transform duration-300 ${openAccordion === 'cuff' ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path></svg>
+                            </button>
+                        </h3>
+                        {openAccordion === 'cuff' && (
+                            <div className="accordion-body p-4 border-t border-gray-200">
+                                <form>
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        <div><label htmlFor="sleeveOpening" className="block text-sm font-medium text-gray-700">Sleeve Opening</label><input type="number" id="sleeveOpening" className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50" value={sleeveOpening} onChange={(e) => setSleeveOpening(e.target.value)} /></div>
+                                        <div><label htmlFor="cuffHeight" className="block text-sm font-medium text-gray-700">Cuff Height</label><input type="number" id="cuffHeight" className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50" value={cuffHeight} onChange={(e) => setCuffHeight(e.target.value)} /></div>
+                                        <div><label htmlFor="wastage10" className="block text-sm font-medium text-gray-700">Wastage %</label><input type="number" id="wastage10" className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50" value={wastage10} onChange={(e) => setWastage10(e.target.value)} /></div>
+                                    </div>
+                                    <div className="mt-4">
+                                        <h5 className="text-blue-600 text-lg">🧮 Result: <span id="output10" className={`font-bold ml-2 bg-gray-100 px-3 py-1 inline-block rounded ${output10Color}`}>{output10}</span></h5>
+                                    </div>
+                                    <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mt-4">
+                                        <button type="button" className="btn bg-blue-600 text-white hover:bg-blue-700 py-2 rounded-md" onClick={calculate10}>Get Result</button>
+                                        <button type="button" className="btn bg-green-600 text-white hover:bg-green-700 py-2 rounded-md" onClick={() => saveResult(output10)}>Save</button>
+                                        <button type="button" className="btn bg-red-600 text-white hover:bg-red-700 py-2 rounded-md" onClick={clearInputs10}>Clear</button>
+                                    </div>
+                                </form>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            </div>
+        </section>
+    );
+};
+
+// Cm Component (from script.js, inferred HTML)
+const Cm = () => {
+    const [quantityOfMachines, setQuantityOfMachines] = useState('');
+    const [productionQuantity, setProductionQuantity] = useState('');
+    const [costPerMachine, setCostPerMachine] = useState('');
+    const [output6, setOutput6] = useState('');
+    const [output6Color, setOutput6Color] = useState('text-gray-800');
+
+    const [A, setA] = useState('');
+    const [B, setB] = useState('');
+    const [C, setC] = useState('');
+    const [D, setD] = useState('');
+    const [E, setE] = useState('');
+    const [F, setF] = useState('');
+    const [output15, setOutput15] = useState('');
+    const [output15Color, setOutput15Color] = useState('text-gray-800');
+
+    const calculate6 = () => {
+        const qm = parseFloat(quantityOfMachines);
+        const pq = parseFloat(productionQuantity);
+        const cpm = parseFloat(costPerMachine);
+
+        if (isNaN(qm) || isNaN(pq) || isNaN(cpm) || qm <= 0 || pq <= 0 || cpm <= 0) {
+            setOutput6("Please enter valid positive numbers.");
+            setOutput6Color("text-red-600");
+            return;
+        }
+
+        const result = (((qm * cpm) / pq) * 12);
+        setOutput6(`$${result.toFixed(2)}`);
+        setOutput6Color("text-green-600");
+    };
+
+    const clearInputs6 = () => {
+        setQuantityOfMachines('');
+        setProductionQuantity('');
+        setCostPerMachine('');
+        setOutput6('');
+        setOutput6Color('text-gray-800');
+    };
+
+    const calculate15 = () => {
+        const valA = parseFloat(A);
+        const valB = parseFloat(B);
+        const valC = parseFloat(C);
+        const valD = parseFloat(D);
+        const valE = parseFloat(E);
+        const valF = parseFloat(F);
+
+        if (isNaN(valA) || isNaN(valB) || isNaN(valC) || isNaN(valD) || isNaN(valE) || isNaN(valF) ||
+            valA <= 0 || valB <= 0 || valC <= 0 || valD <= 0 || valE <= 0 || valF <= 0) {
+            setOutput15("Please enter valid positive numbers for all fields.");
+            setOutput15Color("text-red-600");
+            return;
+        }
+
+        // Ensure no division by zero
+        if (valE === 0 || valB === 0 || valD === 0 || valF === 0) {
+            setOutput15("Cannot divide by zero. Check B, D, E, F values.");
+            setOutput15Color("text-red-600");
+            return;
+        }
+
+        const result = (((valA / valE) / valB) * valC) / (valD * valF) * 12;
+        setOutput15(`$${result.toFixed(2)}`);
+        setOutput15Color("text-green-600");
+    };
+
+    const clearInputs15 = () => {
+        setA('');
+        setB('');
+        setC('');
+        setD('');
+        setE('');
+        setF('');
+        setOutput15('');
+        setOutput15Color('text-gray-800');
+    };
+
+    const saveResult = (resultText) => {
+        const fileName = prompt("Enter file name:", "result.txt");
+        if (fileName) {
+            const blob = new Blob([resultText], { type: 'text/plain' });
+            const link = document.createElement('a');
+            link.href = window.URL.createObjectURL(blob);
+            link.download = fileName;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+    };
+
+    return (
+        <section className="bg-white py-8 px-4 rounded-lg shadow-lg">
+            <div className="container mx-auto">
+                <h2 className="text-3xl font-bold text-center uppercase border-b-2 border-blue-500 pb-4 mb-8 text-gray-800">
+                    CM Calculation
+                </h2>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    {/* CM Calculator 1 */}
+                    <div className="card bg-gray-50 p-6 rounded-lg shadow-md">
+                        <h3 className="text-xl font-semibold mb-4 text-blue-600">CM Calculation (Simple)</h3>
+                        <div className="space-y-4">
+                            <div><label htmlFor="quantityOfMachines" className="block text-sm font-medium text-gray-700">Quantity of Machines</label><input type="number" id="quantityOfMachines" className="mt-1 block w-full rounded-md border-gray-300 shadow-sm" value={quantityOfMachines} onChange={(e) => setQuantityOfMachines(e.target.value)} /></div>
+                            <div><label htmlFor="productionQuantity" className="block text-sm font-medium text-gray-700">Production Quantity (Pcs/Day)</label><input type="number" id="productionQuantity" className="mt-1 block w-full rounded-md border-gray-300 shadow-sm" value={productionQuantity} onChange={(e) => setProductionQuantity(e.target.value)} /></div>
+                            <div><label htmlFor="costPerMachine" className="block text-sm font-medium text-gray-700">Cost Per Machine ($/Day)</label><input type="number" id="costPerMachine" className="mt-1 block w-full rounded-md border-gray-300 shadow-sm" value={costPerMachine} onChange={(e) => setCostPerMachine(e.target.value)} /></div>
+                        </div>
+                        <div className="mt-4">
+                            <h5 className="text-blue-600 text-lg">🧮 Result:
+                                <span id="output6" className={`font-bold ml-2 bg-gray-100 px-3 py-1 inline-block rounded ${output6Color}`}>{output6}</span>
+                            </h5>
+                        </div>
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mt-4">
+                            <button type="button" className="btn bg-blue-600 text-white hover:bg-blue-700 py-2 rounded-md" onClick={calculate6}>Get Result</button>
+                            <button type="button" className="btn bg-green-600 text-white hover:bg-green-700 py-2 rounded-md" onClick={() => saveResult(output6)}>Save</button>
+                            <button type="button" className="btn bg-red-600 text-white hover:bg-red-700 py-2 rounded-md" onClick={clearInputs6}>Clear</button>
+                        </div>
+                    </div>
+
+                    {/* CM Calculator 2 */}
+                    <div className="card bg-gray-50 p-6 rounded-lg shadow-md">
+                        <h3 className="text-xl font-semibold mb-4 text-blue-600">CM Calculation (Detailed)</h3>
+                        <div className="space-y-4">
+                            <div><label htmlFor="A" className="block text-sm font-medium text-gray-700">A: Total monthly expenses ($)</label><input type="number" id="A" className="mt-1 block w-full rounded-md border-gray-300 shadow-sm" value={A} onChange={(e) => setA(e.target.value)} /></div>
+                            <div><label htmlFor="B" className="block text-sm font-medium text-gray-700">B: Total machines used for production</label><input type="number" id="B" className="mt-1 block w-full rounded-md border-gray-300 shadow-sm" value={B} onChange={(e) => setB(e.target.value)} /></div>
+                            <div><label htmlFor="C" className="block text-sm font-medium text-gray-700">C: Machines used per layout</label><input type="number" id="C" className="mt-1 block w-full rounded-md border-gray-300 shadow-sm" value={C} onChange={(e) => setC(e.target.value)} /></div>
+                            <div><label htmlFor="D" className="block text-sm font-medium text-gray-700">D: Production target per hour (Pcs)</label><input type="number" id="D" className="mt-1 block w-full rounded-md border-gray-300 shadow-sm" value={D} onChange={(e) => setD(e.target.value)} /></div>
+                            <div><label htmlFor="E" className="block text-sm font-medium text-gray-700">E: Working days in a month</label><input type="number" id="E" className="mt-1 block w-full rounded-md border-gray-300 shadow-sm" value={E} onChange={(e) => setE(e.target.value)} /></div>
+                            <div><label htmlFor="F" className="block text-sm font-medium text-gray-700">F: Working hours per day</label><input type="number" id="F" className="mt-1 block w-full rounded-md border-gray-300 shadow-sm" value={F} onChange={(e) => setF(e.target.value)} /></div>
+                        </div>
+                        <div className="mt-4">
+                            <h5 className="text-blue-600 text-lg">🧮 Result:
+                                <span id="output15" className={`font-bold ml-2 bg-gray-100 px-3 py-1 inline-block rounded ${output15Color}`}>{output15}</span>
+                            </h5>
+                        </div>
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mt-4">
+                            <button type="button" className="btn bg-blue-600 text-white hover:bg-blue-700 py-2 rounded-md" onClick={calculate15}>Get Result</button>
+                            <button type="button" className="btn bg-green-600 text-white hover:bg-green-700 py-2 rounded-md" onClick={() => saveResult(output15)}>Save</button>
+                            <button type="button" className="btn bg-red-600 text-white hover:bg-red-700 py-2 rounded-md" onClick={clearInputs15}>Clear</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    );
+};
+
+// YarnCount Component (from yarnCount.php)
+const YarnCount = () => {
+    const [fabricType, setFabricType] = useState('');
+    const [gsm, setGsm] = useState('');
+    const [yarnCountResult, setYarnCountResult] = useState('Select fabric type and enter GSM');
+    const [resultColor, setResultColor] = useState('text-blue-600');
+
+    const calculateYarnCount = () => {
+        const selectedGsm = parseFloat(gsm);
+
+        if (!fabricType) {
+            setYarnCountResult("Please select a fabric type.");
+            setResultColor("text-yellow-600");
+            return;
+        }
+
+        if (isNaN(selectedGsm) || selectedGsm <= 0) {
+            setYarnCountResult("Please enter a valid GSM (e.g., 180).");
+            setResultColor("text-yellow-600");
+            return;
+        }
+
+        const constant = YARN_FABRIC_CONSTANTS[fabricType];
+        if (constant === undefined) {
+            setYarnCountResult("Calculation constant not defined for this fabric type.");
+            setResultColor("text-red-600");
+            return;
+        }
+
+        // Adjust GSM for Lycra fabrics (not rib) as per your original logic
+        const adjustedGsm = fabricType.includes("lycra") && !fabricType.includes("rib") ? selectedGsm - 50 : selectedGsm;
+
+        if (adjustedGsm <= 0) {
+            setYarnCountResult("Invalid GSM for selected fabric type (adjusted GSM is zero or negative).");
+            setResultColor("text-red-600");
+            return;
+        }
+
+        const result = (constant / adjustedGsm).toFixed(2);
+        setYarnCountResult(`Yarn Count: ${result} Ne`);
+        setResultColor("text-blue-600");
+    };
+
+    return (
+        <section className="container mx-auto my-8 p-6 bg-white rounded-lg shadow-lg border border-gray-200">
+            <h1 className="text-3xl font-bold text-center mb-6 text-gray-800">Yarn Count Converter by GSM</h1>
+            <p className="text-center text-gray-600 text-lg mb-8">Use the tool below to get yarn count for various fabric types based on GSM. Ideal for textile engineers and merchandisers.</p>
+
+            <div className="bg-blue-100 text-blue-800 p-4 rounded-md text-center text-lg mb-8">
+                Yarn count is always an even number. Adjust the result by ±1 to maintain evenness.
+            </div>
+
+            <div className="card shadow-md">
+                <div className="card-body p-6">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label htmlFor="fabric-type" className="block text-sm font-medium text-gray-700">Fabric Type</label>
+                            <select
+                                id="fabric-type"
+                                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50"
+                                value={fabricType}
+                                onChange={(e) => setFabricType(e.target.value)}
+                            >
+                                <option value="">Select fabric type</option>
+                                <option value="fleece">Fleece</option>
+                                <option value="sj">Single Jersey</option>
+                                <option value="terry">Terry</option>
+                                <option value="interlock">Interlock</option>
+                                <option value="pique">Pique</option>
+                                <option value="lacost">Lacost</option>
+                                <option value="lycra-fleece">Lycra Fleece</option>
+                                <option value="lycra-sj">Lycra Single Jersey</option>
+                                <option value="lycra-terry">Lycra Terry</option>
+                                <option value="lycra-interlock">Lycra Interlock</option>
+                                <option value="lycra-pique">Lycra Pique</option>
+                                <option value="lycra-lacost">Lycra Lacost</option>
+                                <option value="rib-1x1">1x1 Rib Cotton</option>
+                                <option value="rib-2x1">2x1 Rib Cotton</option>
+                                <option value="lycra-rib-1x1">1x1 Rib Lycra</option>
+                                <option value="lycra-rib-2x1">2x1 Rib Lycra</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label htmlFor="yarn-gsm" className="block text-sm font-medium text-gray-700">GSM</label>
+                            <input
+                                id="yarn-gsm"
+                                type="number"
+                                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50"
+                                placeholder="e.g. 180"
+                                value={gsm}
+                                onChange={(e) => setGsm(e.target.value)}
+                            />
+                        </div>
+                    </div>
+
+                    <div className="bg-gray-100 p-4 rounded-md mt-6">
+                        <label className="block text-sm font-semibold text-gray-700">Yarn Count:</label>
+                        <div id="yarn-count-result" className={`text-2xl font-bold ${resultColor}`}>
+                            {yarnCountResult}
+                        </div>
+                    </div>
+
+                    <button
+                        id="calculate-yarn-count-btn"
+                        className="mt-6 w-full bg-blue-600 text-white py-3 rounded-md text-lg font-semibold hover:bg-blue-700 transition-colors duration-300"
+                        onClick={calculateYarnCount}
+                    >
+                        Calculate Yarn Count
+                    </button>
+                </div>
+            </div>
+        </section>
+    );
+};
+
+// Costing Component (from Costing.html)
+const Costing = () => {
+    const [consumption, setConsumption] = useState('');
+    const [yarnPrice, setYarnPrice] = useState('');
+    const [knittingPrice, setKnittingPrice] = useState('');
+    const [spandex, setSpandex] = useState('');
+    const [spandexPrice, setSpandexPrice] = useState('');
+    const [dyeingPrice, setDyeingPrice] = useState('');
+    const [alloverPrintPrice, setAlloverPrintPrice] = useState('');
+    const [chestPrintPrice, setChestPrintPrice] = useState('');
+    const [accessoriesPrice, setAccessoriesPrice] = useState('');
+    const [costOfMaking, setCostOfMaking] = useState('');
+    const [commercialCharges, setCommercialCharges] = useState('');
+    const [handlingCharge, setHandlingCharge] = useState('');
+    const [output7, setOutput7] = useState('');
+    const [output7Color, setOutput7Color] = useState('text-gray-800');
+
+    const calculate7 = () => {
+        const cons = parseFloat(consumption) || 0;
+        const yp = parseFloat(yarnPrice) || 0;
+        const kp = parseFloat(knittingPrice) || 0;
+        const sp = parseFloat(spandex) || 0;
+        const spp = parseFloat(spandexPrice) || 0;
+        const dp = parseFloat(dyeingPrice) || 0;
+        const app = parseFloat(alloverPrintPrice) || 0;
+        const cpp = parseFloat(chestPrintPrice) || 0;
+        const ap = parseFloat(accessoriesPrice) || 0;
+        const com = parseFloat(costOfMaking) || 0;
+        const cc = parseFloat(commercialCharges) || 0;
+        const hc = parseFloat(handlingCharge) || 0;
+
+        if ([cons, yp, kp, sp, spp, dp, app, cpp, ap, com, cc, hc].some(isNaN)) {
+            setOutput7("Please enter valid numbers for all fields.");
+            setOutput7Color("text-red-600");
+            return;
+        }
+
+        const fabricCost = (cons * yp) + (sp * spp) + (cons * kp) + (cons * dp);
+        const totalCostBeforeCharges = fabricCost + app + cpp + ap + com;
+        const commercialAndHandlingFactor = (1 + (cc + hc) / 100);
+        const result = (totalCostBeforeCharges * commercialAndHandlingFactor) / 12;
+
+        setOutput7(`$${result.toFixed(2)}`);
+        setOutput7Color("text-green-600");
+    };
+
+    const clearInputs7 = () => {
+        setConsumption('');
+        setYarnPrice('');
+        setKnittingPrice('');
+        setSpandex('');
+        setSpandexPrice('');
+        setDyeingPrice('');
+        setAlloverPrintPrice('');
+        setChestPrintPrice('');
+        setAccessoriesPrice('');
+        setCostOfMaking('');
+        setCommercialCharges('');
+        setHandlingCharge('');
+        setOutput7('');
+        setOutput7Color('text-gray-800');
+    };
+
+    const saveResult = (resultText) => {
+        const fileName = prompt("Enter file name:", "result.txt");
+        if (fileName) {
+            const blob = new Blob([resultText], { type: 'text/plain' });
+            const link = document.createElement('a');
+            link.href = window.URL.createObjectURL(blob);
+            link.download = fileName;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+    };
+
+    return (
+        <section className="container mx-auto py-8 bg-white shadow-lg rounded-lg">
+            <div className="text-center mb-8">
+                <h2 className="text-3xl md:text-4xl font-bold text-blue-600 border-b-2 border-blue-400 pb-2 inline-block">
+                    Calculate Apparel Marketing Costing
+                </h2>
+            </div>
+
+            <div className="card border-0 shadow-sm p-6">
+                <h5 className="text-center text-gray-600 border-b-2 border-blue-300 pb-2 mb-6">
+                    Enter 0 for non-applicable fields.
+                </h5>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div><label htmlFor="consumption" className="block text-sm font-medium text-gray-700">Consumption <small>(kg per dozen)</small></label><input type="number" id="consumption" className="mt-1 block w-full rounded-md border-gray-300 shadow-sm" placeholder="e.g. 3.2" value={consumption} onChange={(e) => setConsumption(e.target.value)} /></div>
+                    <div><label htmlFor="yarnPrice" className="block text-sm font-medium text-gray-700">Yarn Price <small>($/kg)</small></label><input type="number" id="yarnPrice" className="mt-1 block w-full rounded-md border-gray-300 shadow-sm" placeholder="e.g. 4.5" value={yarnPrice} onChange={(e) => setYarnPrice(e.target.value)} /></div>
+                    <div><label htmlFor="knittingPrice" className="block text-sm font-medium text-gray-700">Knitting Price <small>($/kg)</small></label><input type="number" id="knittingPrice" className="mt-1 block w-full rounded-md border-gray-300 shadow-sm" placeholder="e.g. 0.6" value={knittingPrice} onChange={(e) => setKnittingPrice(e.target.value)} /></div>
+                    <div><label htmlFor="spandex" className="block text-sm font-medium text-gray-700">Spandex <small>(kg/dozen)</small></label><input type="number" id="spandex" className="mt-1 block w-full rounded-md border-gray-300 shadow-sm" placeholder="e.g. 0.2" value={spandex} onChange={(e) => setSpandex(e.target.value)} /></div>
+                    <div><label htmlFor="spandexPrice" className="block text-sm font-medium text-gray-700">Spandex Price <small>($/kg)</small></label><input type="number" id="spandexPrice" className="mt-1 block w-full rounded-md border-gray-300 shadow-sm" placeholder="e.g. 6.5" value={spandexPrice} onChange={(e) => setSpandexPrice(e.target.value)} /></div>
+                    <div><label htmlFor="dyeingPrice" className="block text-sm font-medium text-gray-700">Dyeing Price <small>($/kg)</small></label><input type="number" id="dyeingPrice" className="mt-1 block w-full rounded-md border-gray-300 shadow-sm" placeholder="e.g. 1.2" value={dyeingPrice} onChange={(e) => setDyeingPrice(e.target.value)} /></div>
+                    <div><label htmlFor="alloverPrintPrice" className="block text-sm font-medium text-gray-700">Allover Print Price <small>($/kg)</small></label><input type="number" id="alloverPrintPrice" className="mt-1 block w-full rounded-md border-gray-300 shadow-sm" placeholder="e.g. 0.8" value={alloverPrintPrice} onChange={(e) => setAlloverPrintPrice(e.target.value)} /></div>
+                    <div><label htmlFor="chestPrintPrice" className="block text-sm font-medium text-gray-700">Chest Print Price <small>($/dozen)</small></label><input type="number" id="chestPrintPrice" className="mt-1 block w-full rounded-md border-gray-300 shadow-sm" placeholder="e.g. 1.0" value={chestPrintPrice} onChange={(e) => setChestPrintPrice(e.target.value)} /></div>
+                    <div><label htmlFor="accessoriesPrice" className="block text-sm font-medium text-gray-700">Accessories Price <small>($/dozen)</small></label><input type="number" id="accessoriesPrice" className="mt-1 block w-full rounded-md border-gray-300 shadow-sm" placeholder="e.g. 0.5" value={accessoriesPrice} onChange={(e) => setAccessoriesPrice(e.target.value)} /></div>
+                    <div><label htmlFor="costOfMaking" className="block text-sm font-medium text-gray-700">Cost of Making (CM) <small>($/dozen)</small></label><input type="number" id="costOfMaking" className="mt-1 block w-full rounded-md border-gray-300 shadow-sm" placeholder="e.g. 1.5" value={costOfMaking} onChange={(e) => setCostOfMaking(e.target.value)} /></div>
+                    <div><label htmlFor="commercialCharges" className="block text-sm font-medium text-gray-700">Commercial Charges <small>(%)</small></label><input type="number" id="commercialCharges" className="mt-1 block w-full rounded-md border-gray-300 shadow-sm" placeholder="e.g. 5%" value={commercialCharges} onChange={(e) => setCommercialCharges(e.target.value)} /></div>
+                    <div><label htmlFor="handlingCharge" className="block text-sm font-medium text-gray-700">Handling Charge <small>(%)</small></label><input type="number" id="handlingCharge" className="

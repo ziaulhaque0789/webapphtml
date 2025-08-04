@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Yarn Count Calculator</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Bootstrap 5.3 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+      background-color: #f8f9fa;
+    }
+    .card-title {
+      font-size: 1.5rem;
+      font-weight: 600;
+    }
+    .result-box {
+      font-size: 1.25rem;
+      color: #0d6efd;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <div class="container py-5">
+    <h2 class="text-center mb-4 border-bottom pb-2 border-primary">Yarn Count Calculator</h2>
+    <div class="card shadow">
+      <div class="card-body">
+        <div class="row g-3 mb-4">
+          <div class="col-md-6">
+            <label for="fabricType" class="form-label">Fabric Type</label>
+            <select id="fabricType" class="form-select">
+              <option value="">Select fabric type</option>
+              <option value="fleece">Fleece</option>
+              <option value="sj">Single Jersey</option>
+              <option value="terry">Terry</option>
+              <option value="interlock">Interlock</option>
+              <option value="pique">Pique</option>
+              <option value="lacost">Lacost</option>
+              <option value="lycra-fleece">Lycra Fleece</option>
+              <option value="lycra-sj">Lycra Single Jersey</option>
+              <option value="lycra-terry">Lycra Terry</option>
+              <option value="lycra-interlock">Lycra Interlock</option>
+              <option value="lycra-pique">Lycra Pique</option>
+              <option value="lycra-lacost">Lycra Lacost</option>
+              <option value="rib-1x1">1x1 Rib Cotton</option>
+              <option value="rib-2x1">2x1 Rib Cotton</option>
+              <option value="lycra-rib-1x1">1x1 Rib Lycra</option>
+              <option value="lycra-rib-2x1">2x1 Rib Lycra</option>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label for="gsmInput" class="form-label">GSM</label>
+            <input type="number" class="form-control" id="gsmInput" placeholder="e.g. 180">
+          </div>
+        </div>
+
+        <div class="bg-light p-3 rounded mb-3">
+          <label class="form-label fw-semibold">Yarn Count:</label>
+          <div id="yarnResult" class="result-box">Select fabric type and enter GSM</div>
+        </div>
+
+        <button id="calculateBtn" class="btn btn-primary">Calculate Yarn Count</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap 5.3 JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- JavaScript Logic -->
+  <script>
+    const multipliers = {
+      fleece: 7200,
+      sj: 4320,
+      terry: 6240,
+      interlock: 7200,
+      pique: 5200,
+      lacost: 5500,
+      "lycra-fleece": 7200,
+      "lycra-sj": 4320,
+      "lycra-terry": 6240,
+      "lycra-interlock": 7200,
+      "lycra-pique": 5200,
+      "lycra-lacost": 5200,
+      "rib-1x1": 6000,
+      "rib-2x1": 6250,
+      "lycra-rib-1x1": 6000,
+      "lycra-rib-2x1": 6250
+    };
+
+    document.getElementById("calculateBtn").addEventListener("click", function () {
+      const fabricType = document.getElementById("fabricType").value;
+      const gsm = parseFloat(document.getElementById("gsmInput").value);
+
+      if (!fabricType || isNaN(gsm) || gsm <= 0) {
+        document.getElementById("yarnResult").innerText = "Please select a valid fabric type and enter GSM.";
+        return;
+      }
+
+      const multiplier = multipliers[fabricType] || 4320;
+      const adjustedGsm = fabricType.includes("lycra") && !fabricType.includes("rib") ? gsm - 50 : gsm;
+      const yarnCount = (multiplier / adjustedGsm).toFixed(2);
+
+      document.getElementById("yarnResult").innerText = yarnCount;
+    });
+  </script>
+</body>
+</html>

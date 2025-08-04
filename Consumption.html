@@ -1,0 +1,258 @@
+
+<!--consumption start-->
+
+   <section class="bg-white py-1" id="fabric-consumption">
+  <div class="container">
+    <h2 class="text-center fw-bold text-uppercase border-bottom border-info pb-2 mb-5">
+      Fabric Consumption for Initial Costing
+    </h2>
+
+    <div class="accordion" id="consumptionAccordion">
+
+      <!-- Body Consumption Section -->
+      <div class="accordion-item mb-4 shadow-sm">
+        <h3 class="accordion-header" id="headingBody">
+          <button class="accordion-button fw-bold" type="button" data-bs-toggle="collapse"
+            data-bs-target="#collapseBody" aria-expanded="true" aria-controls="collapseBody">
+            🧵 Body Consumption for All Knitted Tops
+          </button>
+        </h3>
+        <div id="collapseBody" class="accordion-collapse collapse show" aria-labelledby="headingBody"
+          data-bs-parent="#consumptionAccordion">
+          <div class="accordion-body">
+            <form>
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label for="body_length" class="form-label">Body Length (cm)</label>
+                  <input type="text" id="body_length" class="form-control">
+                </div>
+                <div class="col-md-6">
+                  <label for="chest" class="form-label">Chest (cm)</label>
+                  <input type="text" id="chest" class="form-control">
+                </div>
+                <div class="col-md-6">
+                  <label for="sleeve_length" class="form-label">Sleeve Length (cm)</label>
+                  <input type="text" id="sleeve_length" class="form-control">
+                </div>
+                <div class="col-md-6">
+                  <label for="gsm" class="form-label">Body Fabric GSM</label>
+                  <input type="text" id="gsm" class="form-control">
+                </div>
+                <div class="col-md-6">
+                  <label for="wastage" class="form-label">Wastage %</label>
+                  <input type="text" id="wastage" class="form-control">
+                </div>
+              </div>
+
+              <div class="mt-4">
+                <h5 class="text-primary">🧮 Result:
+                  <span id="output" class="fw-bold ms-2 bg-light px-3 py-1 d-inline-block text-dark"></span>
+                </h5>
+              </div>
+
+              <div class="row g-2 mt-3">
+                <div class="col-md-4">
+                  <button type="button" class="btn btn-primary w-100" onclick="calculate()">Get Result</button>
+                </div>
+                <div class="col-md-4">
+                  <button type="button" class="btn btn-success w-100" onclick="saveResult()">Save</button>
+                </div>
+                <div class="col-md-4">
+                  <button type="button" class="btn btn-danger w-100" onclick="clearInputs()">Clear</button>
+                </div>
+              </div>
+              <textarea id="hiddenResult" class="d-none"></textarea>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- Neck Rib Consumption -->
+      <div class="accordion-item mb-4 shadow-sm">
+        <h3 class="accordion-header" id="headingRib">
+          <button class="accordion-button fw-bold collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseRib" aria-expanded="false" aria-controls="collapseRib">
+            👕 Neck-Rib Consumption for Knitted Tops
+          </button>
+        </h3>
+        <div id="collapseRib" class="accordion-collapse collapse" aria-labelledby="headingRib" data-bs-parent="#consumptionAccordion">
+          <div class="accordion-body">
+            <form>
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label for="neck_width" class="form-label">Neck Width (cm)</label>
+                  <input type="text" id="neck_width" class="form-control">
+                </div>
+                <div class="col-md-6">
+                  <label for="rib_height" class="form-label">Rib Height (cm)</label>
+                  <input type="text" id="rib_height" class="form-control">
+                </div>
+                <div class="col-md-6">
+                  <label for="front_neckdrop" class="form-label">Front Neck Drop (cm)</label>
+                  <input type="text" id="front_neckdrop" class="form-control">
+                </div>
+                <div class="col-md-6">
+                  <label for="gsm1" class="form-label">Rib GSM</label>
+                  <input type="text" id="gsm1" class="form-control">
+                </div>
+                <div class="col-md-6">
+                  <label for="wastage1" class="form-label">Wastage %</label>
+                  <input type="text" id="wastage1" class="form-control">
+                </div>
+              </div>
+              <div class="mt-4">
+                <h5 class="text-primary">🧮 Result:
+                  <span id="output1" class="fw-bold ms-2 bg-light px-3 py-1 d-inline-block text-dark"></span>
+                </h5>
+              </div>
+              <div class="row g-2 mt-3">
+                <div class="col-md-4">
+                  <button type="button" class="btn btn-primary w-100" onclick="calculate1()">Get Result</button>
+                </div>
+                <div class="col-md-4">
+                  <button type="button" class="btn btn-success w-100" onclick="saveResult1()">Save</button>
+                </div>
+                <div class="col-md-4">
+                  <button type="button" class="btn btn-danger w-100" onclick="clearInputs1()">Clear</button>
+                </div>
+              </div>
+              <textarea id="hiddenResult1" class="d-none"></textarea>
+            </form>
+          </div>
+        </div>
+      </div>
+        
+            <div class="accordion-item mb-4 shadow-sm">
+  <h3 class="accordion-header" id="headingTrouser">
+    <button class="accordion-button fw-bold collapsed" type="button" data-bs-toggle="collapse"
+      data-bs-target="#collapseTrouser" aria-expanded="false" aria-controls="collapseTrouser">
+      👖 Basic Trouser or Legging Consumption
+    </button>
+  </h3>
+  <div id="collapseTrouser" class="accordion-collapse collapse" aria-labelledby="headingTrouser"
+    data-bs-parent="#consumptionAccordion">
+    <div class="accordion-body">
+      <form>
+        <div class="row g-3">
+          <div class="col-md-6"><label for="front_rise" class="form-label">Front Rise</label><input type="text" id="front_rise" class="form-control"></div>
+          <div class="col-md-6"><label for="inseam_length" class="form-label">Inseam Length</label><input type="text" id="inseam_length" class="form-control"></div>
+          <div class="col-md-6"><label for="back_rise" class="form-label">Back Rise</label><input type="text" id="back_rise" class="form-control"></div>
+          <div class="col-md-6"><label for="thai" class="form-label">Thai</label><input type="text" id="thai" class="form-control"></div>
+          <div class="col-md-6"><label for="waistBandHeight" class="form-label">Waistband Height</label><input type="text" id="waistBandHeight" class="form-control"></div>
+          <div class="col-md-6"><label for="gsm2" class="form-label">Main Fabric GSM</label><input type="text" id="gsm2" class="form-control"></div>
+          <div class="col-md-6"><label for="wastage2" class="form-label">Wastage %</label><input type="text" id="wastage2" class="form-control"></div>
+        </div>
+        <div class="mt-4">
+          <h5 class="text-primary">🧮 Result: <span id="output3" class="fw-bold ms-2 bg-light px-3 py-1 d-inline-block text-dark"></span></h5>
+        </div>
+        <div class="row g-2 mt-3">
+          <div class="col-md-4"><button type="button" class="btn btn-primary w-100" onclick="calculate3()">Get Result</button></div>
+          <div class="col-md-4"><button type="button" class="btn btn-success w-100" onclick="saveResult3()">Save</button></div>
+          <div class="col-md-4"><button type="button" class="btn btn-danger w-100" onclick="clearInputs3()">Clear</button></div>
+        </div>
+        <textarea id="hiddenResult3" class="d-none"></textarea>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Pocket Consumption Section -->
+<div class="accordion-item mb-4 shadow-sm">
+  <h3 class="accordion-header" id="headingPocket">
+    <button class="accordion-button fw-bold collapsed" type="button" data-bs-toggle="collapse"
+      data-bs-target="#collapsePocket" aria-expanded="false" aria-controls="collapsePocket">
+      🧥 Pocket Consumption (Back for Trouser & Front for Polo-Shirts)
+    </button>
+  </h3>
+  <div id="collapsePocket" class="accordion-collapse collapse" aria-labelledby="headingPocket"
+    data-bs-parent="#consumptionAccordion">
+    <div class="accordion-body">
+      <form>
+        <div class="row g-3">
+          <div class="col-md-6"><label for="pocket_width" class="form-label">Pocket Width</label><input type="text" id="pocket_width" class="form-control"></div>
+          <div class="col-md-6"><label for="pocket_height" class="form-label">Pocket Height</label><input type="text" id="pocket_height" class="form-control"></div>
+          <div class="col-md-6"><label for="gsm8" class="form-label">Fabric GSM</label><input type="text" id="gsm8" class="form-control"></div>
+          <div class="col-md-6"><label for="wastage8" class="form-label">Wastage %</label><input type="text" id="wastage8" class="form-control"></div>
+        </div>
+        <div class="mt-4">
+          <h5 class="text-primary">🧮 Result: <span id="output8" class="fw-bold ms-2 bg-light px-3 py-1 d-inline-block text-dark"></span></h5>
+        </div>
+        <div class="row g-2 mt-3">
+          <div class="col-md-4"><button type="button" class="btn btn-primary w-100" onclick="calculate8()">Get Result</button></div>
+          <div class="col-md-4"><button type="button" class="btn btn-success w-100" onclick="saveResult8()">Save</button></div>
+          <div class="col-md-4"><button type="button" class="btn btn-danger w-100" onclick="clearInputs8()">Clear</button></div>
+        </div>
+        <textarea id="hiddenResult8" class="d-none"></textarea>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Collar Consumption Section -->
+<div class="accordion-item mb-4 shadow-sm">
+  <h3 class="accordion-header" id="headingCollar">
+    <button class="accordion-button fw-bold collapsed" type="button" data-bs-toggle="collapse"
+      data-bs-target="#collapseCollar" aria-expanded="false" aria-controls="collapseCollar">
+      👔 Polo-Shirt Collar Consumption
+    </button>
+  </h3>
+  <div id="collapseCollar" class="accordion-collapse collapse" aria-labelledby="headingCollar"
+    data-bs-parent="#consumptionAccordion">
+    <div class="accordion-body">
+      <form>
+        <div class="row g-3">
+          <div class="col-md-6"><label for="collarLength" class="form-label">Collar Length</label><input type="text" id="collarLength" class="form-control"></div>
+          <div class="col-md-6"><label for="collarHeight" class="form-label">Collar Height</label><input type="text" id="collarHeight" class="form-control"></div>
+          <div class="col-md-6"><label for="wastage9" class="form-label">Wastage %</label><input type="text" id="wastage9" class="form-control"></div>
+        </div>
+        <div class="mt-4">
+          <h5 class="text-primary">🧮 Result: <span id="output9" class="fw-bold ms-2 bg-light px-3 py-1 d-inline-block text-dark"></span></h5>
+        </div>
+        <div class="row g-2 mt-3">
+          <div class="col-md-4"><button type="button" class="btn btn-primary w-100" onclick="calculate9()">Get Result</button></div>
+          <div class="col-md-4"><button type="button" class="btn btn-success w-100" onclick="saveResult9()">Save</button></div>
+          <div class="col-md-4"><button type="button" class="btn btn-danger w-100" onclick="clearInputs9()">Clear</button></div>
+        </div>
+        <textarea id="hiddenResult9" class="d-none"></textarea>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Cuff Consumption Section -->
+<div class="accordion-item mb-4 shadow-sm">
+  <h3 class="accordion-header" id="headingCuff">
+    <button class="accordion-button fw-bold collapsed" type="button" data-bs-toggle="collapse"
+      data-bs-target="#collapseCuff" aria-expanded="false" aria-controls="collapseCuff">
+      ✋ Polo-Shirt Cuff Consumption
+    </button>
+  </h3>
+  <div id="collapseCuff" class="accordion-collapse collapse" aria-labelledby="headingCuff"
+    data-bs-parent="#consumptionAccordion">
+    <div class="accordion-body">
+      <form>
+        <div class="row g-3">
+          <div class="col-md-6"><label for="sleeveOpening" class="form-label">Sleeve Opening</label><input type="text" id="sleeveOpening" class="form-control"></div>
+          <div class="col-md-6"><label for="cuffHeight" class="form-label">Cuff Height</label><input type="text" id="cuffHeight" class="form-control"></div>
+          <div class="col-md-6"><label for="wastage10" class="form-label">Wastage %</label><input type="text" id="wastage10" class="form-control"></div>
+        </div>
+        <div class="mt-4">
+          <h5 class="text-primary">🧮 Result: <span id="output10" class="fw-bold ms-2 bg-light px-3 py-1 d-inline-block text-dark"></span></h5>
+        </div>
+        <div class="row g-2 mt-3">
+          <div class="col-md-4"><button type="button" class="btn btn-primary w-100" onclick="calculate10()">Get Result</button></div>
+          <div class="col-md-4"><button type="button" class="btn btn-success w-100" onclick="saveResult10()">Save</button></div>
+          <div class="col-md-4"><button type="button" class="btn btn-danger w-100" onclick="clearInputs10()">Clear</button></div>
+        </div>
+        <textarea id="hiddenResult10" class="d-none"></textarea>
+      </form>
+    </div>
+  </div>
+</div>
+
+    </div>
+
+<div class="step-navigation">
+  <button class="btn btn-secondary step-btn prev-btn" data-step="Services.html">←Previous</button>
+    <button class="btn btn-primary step-btn next-btn" data-step="Cm.html">Next→</button>
+</div>
+</section>

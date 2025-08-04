@@ -1,0 +1,53 @@
+<section class="container mt-5 p-4 bg-white shadow rounded" id="tnaSection">
+  <header class="mb-4 text-center">
+    <h1>Garment TNA Calendar Generator</h1>
+    <p class="text-muted">Plan your production milestones effortlessly.</p>
+  </header>
+
+  <form class="row g-3 mb-4" onsubmit="generateTNA(); return false;">
+    <div class="col-md-6">
+      <label for="orderConfirmDate" class="form-label">Order Confirm Date</label>
+      <input type="date" id="orderConfirmDate" class="form-control" required>
+    </div>
+    <div class="col-md-6">
+      <label for="shipmentDate" class="form-label">Shipment Date</label>
+      <input type="date" id="shipmentDate" class="form-control" required>
+    </div>
+    <div class="col-12 no-print text-center mt-3">
+      <button type="submit" class="btn btn-primary">Generate TNA</button>
+      <button type="button" class="btn btn-success ms-2" onclick="downloadPDF()">Download as PDF</button>
+      <button type="button" class="btn btn-danger ms-2" onclick="clearAll()">Clear All</button>
+    </div>
+  </form>
+
+  <section aria-labelledby="calendarHeading">
+    <h2 id="calendarHeading" class="h4 mb-3">Production Milestones</h2>
+    <table class="table table-bordered table-striped text-center">
+      <thead class="table-light">
+        <tr>
+          <th>Task</th>
+          <th>Submission Date</th>
+        </tr>
+      </thead>
+      <tbody id="tnaBody"></tbody>
+    </table>
+  </section>
+</section>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="step-navigation">
+  <button class="btn btn-secondary step-btn prev-btn" data-step="Contact.html">←Previous</button>
+</div>
